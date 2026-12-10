@@ -24,7 +24,7 @@ void main() {
     return ApiClient(
       baseUrl: Uri.parse('https://api.test/api/v1'),
       tokens: tokens,
-      deviceId: 'device-1',
+      deviceId: () async => 'device-1',
       languageCode: 'en',
       http: MockClient((request) async {
         requests.add(request);

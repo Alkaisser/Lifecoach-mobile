@@ -23,7 +23,10 @@ class ApiClient {
   final Uri baseUrl;
 
   /// Installation id, used by the API to limit requests.
-  final String? deviceId;
+  final Future<String> Function()? deviceId;
+
+  /// Called when the API rejects a guest whose period is over.
+  void Function()? onGuestExpired;
 
   /// The API takes the language of new accounts from it.
   final String? languageCode;
@@ -101,7 +104,7 @@ class ApiClient {
     final headers = {
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
-      'X-Device-Id': ?deviceId,
+      'X-Device-Id': ?await deviceId?.call(),
       'Accept-Language': ?languageCode,
       if (token != null) 'Authorization': 'Bearer $token',
     };
@@ -119,7 +122,11 @@ class ApiClient {
       throw const ApiException(status: 0, code: 'network');
     }
 
-    if (response.statusCode >= 300) throw _problem(response);
+    if (response.statusCode >= 300) {
+      final problem = _problem(response);
+      if (problem.code == 'guest_expired') onGuestExpired?.call();
+      throw problem;
+    }
     if (response.bodyBytes.isEmpty) return const {};
     return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
   }

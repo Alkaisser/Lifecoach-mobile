@@ -18,13 +18,18 @@ final apiBaseUrlProvider = Provider<Uri>(
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore());
 
+final httpClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final httpClient = http.Client();
-  ref.onDispose(httpClient.close);
   return ApiClient(
     baseUrl: ref.watch(apiBaseUrlProvider),
     tokens: ref.watch(tokenStoreProvider),
-    http: httpClient,
+    http: ref.watch(httpClientProvider),
+    deviceId: ref.watch(tokenStoreProvider).deviceId,
     languageCode: PlatformDispatcher.instance.locale.languageCode,
   );
 });
