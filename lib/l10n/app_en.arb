@@ -286,5 +286,21 @@
   "reject": "Reject",
   "proposalAccepted": "Accepted",
   "proposalRejected": "Rejected",
-  "voiceMode": "Voice mode"
+  "voiceMode": "Voice mode",
+  "whyDoISayIt": "Why do I say it?",
+  "whyConfidence": "Confidence: {value}",
+  "@whyConfidence": {"placeholders": {"value": {"type": "String"}}},
+  "whyAssociationOnly": "This is an association, not a cause.",
+  "whyPeriod": "Period",
+  "whyDaysWithData": "{days} days with data",
+  "@whyDaysWithData": {"placeholders": {"days": {"type": "int"}}},
+  "whyCalculation": "How it is calculated",
+  "whyRecords": "Records",
+  "whyOrigin": "Origin",
+  "channelText": "Text",
+  "channelVoice": "Voice",
+  "channelManual": "By hand",
+  "provenanceDeclared": "Declared by you",
+  "provenanceInferred": "Inferred and confirmed by you",
+  "provenanceCorrected": "Corrected by you"
 }

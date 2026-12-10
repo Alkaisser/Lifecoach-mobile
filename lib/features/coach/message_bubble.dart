@@ -6,6 +6,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/api_action.dart';
 import 'coach.dart';
+import 'why/why_link.dart';
 
 /// What the user said, or a reply of Kairos with its label.
 class MessageBubble extends StatelessWidget {
@@ -33,6 +34,7 @@ class MessageBubble extends StatelessWidget {
           children: [
             if (label != null) Text(label, style: theme.textTheme.labelMedium),
             Text(message.text, style: tokens.kairosVoice),
+            if (message.insightId case final insightId?) WhyLink(insightId),
             if (message.proposal case final proposal?)
               _ProposalActions(proposal, key: ValueKey(proposal.id)),
           ],

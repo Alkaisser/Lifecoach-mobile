@@ -8,6 +8,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
+import '../coach/why/why_link.dart';
 import 'home.dart';
 
 /// One observation, one nudge and how each followed area goes, in words.
@@ -86,6 +87,7 @@ class _ObservationCard extends StatelessWidget {
               observation.text,
               style: Theme.of(context).extension<AppTokens>()!.kairosVoice,
             ),
+            WhyLink(observation.insightId),
           ],
         ),
       ),

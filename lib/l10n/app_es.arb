@@ -173,5 +173,19 @@
   "reject": "Rechazar",
   "proposalAccepted": "Aceptada",
   "proposalRejected": "Rechazada",
-  "voiceMode": "Modo voz"
+  "voiceMode": "Modo voz",
+  "whyDoISayIt": "¿Por qué lo digo?",
+  "whyConfidence": "Confianza: {value}",
+  "whyAssociationOnly": "Es una asociación, no una causa.",
+  "whyPeriod": "Período",
+  "whyDaysWithData": "{days} días con datos",
+  "whyCalculation": "Cómo se calcula",
+  "whyRecords": "Registros",
+  "whyOrigin": "Origen",
+  "channelText": "Texto",
+  "channelVoice": "Voz",
+  "channelManual": "A mano",
+  "provenanceDeclared": "Declarado por ti",
+  "provenanceInferred": "Inferido y confirmado por ti",
+  "provenanceCorrected": "Corregido por ti"
 }
