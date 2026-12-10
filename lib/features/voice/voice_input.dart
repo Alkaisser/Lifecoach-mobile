@@ -8,6 +8,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/error_messages.dart';
 import 'capture.dart';
+import 'device_stt.dart';
 import 'mic_recorder.dart';
 
 typedef _Heard = ({String text, String sttEngine});
@@ -30,7 +31,7 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
   static const _limit = Duration(seconds: 59);
 
   _Step _step = _Step.idle;
-  Capture<Uint8List>? _capture;
+  Capture<Object>? _capture;
   StreamSubscription<double>? _levels;
   Timer? _timer;
   double _level = 0;
@@ -56,7 +57,11 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
       _transcribe = null;
       _step = _Step.listening;
     });
-    final capture = _capture = ref.read(micRecorderProvider)();
+    final onDevice = ref.read(useDeviceSttProvider).value ?? false;
+    final Capture<Object> capture = onDevice
+        ? ref.read(deviceSttProvider)()
+        : ref.read(micRecorderProvider)();
+    _capture = capture;
     final started = await capture.start();
     if (!mounted) return;
     if (!started) {
@@ -65,7 +70,10 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
       if (mounted) _fail(message);
       return;
     }
-    _levels = capture.levels.listen((level) => setState(() => _level = level));
+    _levels = capture.levels.listen(
+      (level) => setState(() => _level = level),
+      onDone: _finish,
+    );
     _timer = Timer(_limit, _finish);
   }
 
@@ -82,9 +90,12 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
       return;
     }
     final api = ref.read(apiClientProvider);
-    _transcribe = () async {
-      final transcript = await api.transcribe(heard);
-      return (text: transcript.text, sttEngine: transcript.sttEngine);
+    _transcribe = switch (heard) {
+      Uint8List() => () async {
+        final transcript = await api.transcribe(heard);
+        return (text: transcript.text, sttEngine: transcript.sttEngine);
+      },
+      _ => () async => (text: heard as String, sttEngine: 'device'),
     };
     await _send();
   }
@@ -164,6 +175,11 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
             onPressed: _start,
             icon: const Icon(Icons.mic),
             label: Text(l10n.speak),
+          ),
+          SwitchListTile(
+            title: Text(l10n.useDeviceStt),
+            value: ref.watch(useDeviceSttProvider).value ?? false,
+            onChanged: ref.read(useDeviceSttProvider.notifier).set,
           ),
         ],
       ],

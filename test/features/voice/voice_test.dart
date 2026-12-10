@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifecoach/features/voice/device_stt.dart';
 import 'package:lifecoach/features/voice/mic_recorder.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,12 +28,18 @@ void main() {
     mic = FakeCapture(Uint8List.fromList([1, 2, 3]));
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
     await pumpApp(
       tester,
       api,
       stored: {'session_token': 't'},
-      overrides: [micRecorderProvider.overrideWithValue(() => mic)],
+      overrides: [
+        micRecorderProvider.overrideWithValue(() => mic),
+        ...overrides,
+      ],
     );
     await tester.tap(find.byIcon(Icons.add_circle));
     await tester.pumpAndSettle();
@@ -87,6 +95,25 @@ void main() {
 
     expect(find.text('I slept'), findsOneWidget);
     expect(mic.stops, 1, reason: 'the same audio is sent again');
+  });
+
+  testWidgets('the phone can transcribe by itself (AC-17)', (tester) async {
+    final phone = FakeCapture('I slept eight hours');
+    await open(
+      tester,
+      overrides: [deviceSttProvider.overrideWithValue(() => phone)],
+    );
+    await tapText(tester, "Use the phone's speech recognition");
+    await tapText(tester, 'Speak');
+    await tapText(tester, 'Stop');
+    await tapText(tester, 'Save');
+
+    expect(api.paths, isNot(contains('/voice/transcribe')));
+    expect(api.body('/records/interpret')['text'], 'I slept eight hours');
+    expect(savedBodies(api).first, containsPair('source', 'voice'));
+    expect(savedBodies(api).first, containsPair('stt_engine', 'device'));
+    expect(mic.stops, 0);
+    expect(await storage.read(key: 'device_stt'), 'true');
   });
 
   testWidgets('without microphone permission it says so', (tester) async {

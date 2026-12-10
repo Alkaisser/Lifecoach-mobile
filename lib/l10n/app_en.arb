@@ -195,5 +195,6 @@
   "micUnavailable": "I cannot use the microphone. Allow it in the phone settings, or type instead.",
   "nothingHeard": "I did not catch that. Try again or type it.",
   "errorInvalidAudio": "That recording could not be read. Try again or type it.",
-  "errorAudioTooLong": "The recording is too long. Keep it under 60 seconds."
+  "errorAudioTooLong": "The recording is too long. Keep it under 60 seconds.",
+  "useDeviceStt": "Use the phone's speech recognition"
 }

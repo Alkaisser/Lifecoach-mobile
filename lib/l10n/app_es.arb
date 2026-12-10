@@ -124,5 +124,6 @@
   "micUnavailable": "No puedo usar el micrófono. Permítelo en los ajustes del teléfono o escribe.",
   "nothingHeard": "No te entendí. Inténtalo otra vez o escríbelo.",
   "errorInvalidAudio": "No se pudo leer la grabación. Inténtalo otra vez o escríbelo.",
-  "errorAudioTooLong": "La grabación es muy larga. Que dure menos de 60 segundos."
+  "errorAudioTooLong": "La grabación es muy larga. Que dure menos de 60 segundos.",
+  "useDeviceStt": "Usar el reconocimiento de voz del teléfono"
 }

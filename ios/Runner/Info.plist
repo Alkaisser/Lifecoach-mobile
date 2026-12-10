@@ -33,6 +33,8 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>LifeCoach listens when you tap Speak, to write down what you say.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>LifeCoach can use the speech recognition of your phone to write down what you say.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
