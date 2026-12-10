@@ -70,5 +70,16 @@
   "coachInform": "Informar",
   "coachSuggest": "Sugerir",
   "coachPlan": "Proponer un plan",
-  "start": "Empezar"
+  "start": "Empezar",
+  "metricsTitle": "Métricas",
+  "noMetrics": "Todavía no hay métricas para esta área.",
+  "metricDefinition": "Definición",
+  "metricUnit": "Unidad: {unit}",
+  "metricConfiguration": "Mi configuración",
+  "metricActive": "Activa",
+  "metricInactive": "No activa",
+  "metricFormula": "Fórmula (versión {version})",
+  "metricRecords": "Registros que la alimentan",
+  "noRecords": "Sin registros todavía",
+  "unknownValue": "Desconocido"
 }

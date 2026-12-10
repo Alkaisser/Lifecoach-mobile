@@ -10,6 +10,7 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/metrics/metrics_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
@@ -107,6 +108,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       _modal(rootKey, '/record', _screen('/record', (l10n) => l10n.record)),
+      GoRoute(
+        path: '/metrics/:areaId',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: MetricsScreen(
+            key: const ValueKey('/metrics'),
+            areaId: state.pathParameters['areaId']!,
+          ),
+        ),
+      ),
       _modal(
         rootKey,
         '/save-progress',

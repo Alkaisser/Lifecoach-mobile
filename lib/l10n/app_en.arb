@@ -91,5 +91,18 @@
   "coachInform": "Inform",
   "coachSuggest": "Suggest",
   "coachPlan": "Propose a plan",
-  "start": "Start"
+  "start": "Start",
+  "metricsTitle": "Metrics",
+  "noMetrics": "There are no metrics for this area yet.",
+  "metricDefinition": "Definition",
+  "metricUnit": "Unit: {unit}",
+  "@metricUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "metricConfiguration": "My configuration",
+  "metricActive": "Active",
+  "metricInactive": "Not active",
+  "metricFormula": "Formula (version {version})",
+  "@metricFormula": {"placeholders": {"version": {"type": "int"}}},
+  "metricRecords": "Records that feed it",
+  "noRecords": "No records yet",
+  "unknownValue": "Unknown"
 }

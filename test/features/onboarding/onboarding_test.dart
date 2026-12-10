@@ -74,6 +74,9 @@ void main() {
       },
     );
     await tapText(tester, 'Create area');
+    expect(screen('/metrics'), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
 
     expect(api.body('/areas'), {
       'name': 'Piano',

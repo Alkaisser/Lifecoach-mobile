@@ -29,6 +29,7 @@ class AreasScreen extends ConsumerWidget {
                   subtitle: area.aspiration == null
                       ? null
                       : Text(area.aspiration!),
+                  onTap: () => context.push('/metrics/${area.id}'),
                 ),
               if (followed.isEmpty)
                 ListTile(

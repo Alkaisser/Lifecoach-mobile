@@ -30,7 +30,7 @@ class _CustomAreaScreenState extends ConsumerState<CustomAreaScreen>
 
   Future<void> _create() => run(() async {
     final aspiration = _aspiration.text.trim();
-    await ref
+    final area = await ref
         .read(apiClientProvider)
         .createArea(
           name: _name.text.trim(),
@@ -39,7 +39,8 @@ class _CustomAreaScreenState extends ConsumerState<CustomAreaScreen>
         );
     if (!mounted) return;
     ref.invalidate(areasProvider);
-    context.pop();
+    // The new area comes with proposed metrics, to be switched on there.
+    context.pushReplacement('/metrics/${area.id}');
   });
 
   @override
