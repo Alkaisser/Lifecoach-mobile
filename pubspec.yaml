@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.2
 
 dependencies:
+  fl_chart: ^1.3.2
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -17,6 +18,9 @@ dependencies:
   http: ^1.6.0
   intl: any
   material_ui: ^1.1.0
+  path_provider: ^2.1.6
+  record: ^7.2.0
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:

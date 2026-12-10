@@ -16,6 +16,7 @@ import '../features/metrics/metrics_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
+import '../features/record/record_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'placeholder_screen.dart';
 import 'tab_shell.dart';
@@ -109,7 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      _modal(rootKey, '/record', _screen('/record', (l10n) => l10n.record)),
+      _modal(rootKey, '/record', const RecordScreen(key: ValueKey('/record'))),
       GoRoute(
         path: '/metrics/:areaId',
         parentNavigatorKey: rootKey,

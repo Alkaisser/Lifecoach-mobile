@@ -16,5 +16,6 @@ String errorMessage(AppLocalizations l10n, ApiException error) =>
       'errors.resend_too_soon' => l10n.errorResendTooSoon,
       'errors.email_unavailable' => l10n.errorEmailUnavailable,
       'errors.network' => l10n.errorNetwork,
+      'errors.provider_unavailable' => l10n.errorProviderUnavailable,
       _ => l10n.errorUnknown,
     };

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -132,6 +133,21 @@ void main() {
     );
   });
 
+  test('transcribe sends the audio as the raw body', () async {
+    final transcript = await client(200, {
+      'transcript': 'I studied',
+      'language': 'en',
+      'stt_engine': 'local_whisper',
+      'duration_seconds': 3,
+    }).transcribe(Uint8List.fromList([1, 2, 3]));
+
+    expect(transcript.text, 'I studied');
+    expect(transcript.sttEngine, 'local_whisper');
+    final request = requests.single;
+    expect(request.headers['Content-Type'], 'audio/mp4');
+    expect(request.bodyBytes, [1, 2, 3]);
+  });
+
   test('a connection failure becomes an ApiException', () async {
     final offline = ApiClient(
       baseUrl: Uri.parse('https://api.test/api/v1'),
@@ -235,6 +251,22 @@ void main() {
         '{id}',
         const NewRecord(areaId: 'a', source: 'manual'),
       ),
+      () => api.interpret('x'),
+      () => api.transcribe(Uint8List(1)),
+      () => api.areaDetail('{id}'),
+      () => api.home(),
+      () => api.completeNudge('{id}'),
+      () => api.swapNudge('{id}'),
+      () => api.coachMessages(),
+      () => api.sendCoachMessage('x'),
+      () => api.explainInsight('{id}'),
+      () => api.answerProposal('{id}', accept: true),
+      () => api.answerProposal('{id}', accept: false),
+      () => api.getSettings(),
+      () => api.updateSettings(theme: 'dark'),
+      () => api.listNotifications(),
+      () => api.readNotification('{id}'),
+      () => api.readAllNotifications(),
     ];
     for (final call in calls) {
       await expectLater(call(), throwsA(isA<ApiException>()));
