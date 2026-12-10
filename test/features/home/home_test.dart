@@ -63,7 +63,8 @@ void main() {
     expect(find.text('Going up'), findsOneWidget);
     expect(find.text('Not enough data yet'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(api.requests.single.url.query, 'tz=America%2FLima');
+    final home = api.requests.singleWhere((r) => r.url.path.endsWith('/home'));
+    expect(home.url.query, 'tz=America%2FLima');
   });
 
   testWidgets('without records it invites to add one (AC-11)', (tester) async {

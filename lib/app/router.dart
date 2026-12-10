@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/areas/area_screen.dart';
 import '../features/areas/areas_screen.dart';
-import '../features/auth/account_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/email_form.dart';
 import '../features/auth/login_screen.dart';
@@ -22,6 +21,7 @@ import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
 import '../features/onboarding/discover/discover_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/record/correct_record_screen.dart';
 import '../features/record/record_screen.dart';
 import 'tab_shell.dart';
@@ -128,7 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/profile',
                 builder: (context, state) =>
-                    const AccountScreen(key: ValueKey('/profile')),
+                    const ProfileScreen(key: ValueKey('/profile')),
               ),
             ],
           ),

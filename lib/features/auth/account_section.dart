@@ -6,8 +6,8 @@ import '../../l10n/app_localizations.dart';
 import 'session.dart';
 
 /// The account part of the profile tab.
-class AccountScreen extends ConsumerWidget {
-  const AccountScreen({super.key});
+class AccountSection extends ConsumerWidget {
+  const AccountSection({super.key});
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final isGuest = ref.read(sessionProvider).value?.isGuest ?? false;
@@ -40,24 +40,21 @@ class AccountScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider).value;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabProfile)),
-      body: ListView(
-        children: [
-          if (session != null && session.isGuest)
-            ListTile(
-              leading: const Icon(Icons.cloud_upload_outlined),
-              title: Text(l10n.saveProgress),
-              subtitle: Text(l10n.guestDaysLeft(session.guestDaysLeft)),
-              onTap: () => context.push('/save-progress'),
-            ),
+    return Column(
+      children: [
+        if (session != null && session.isGuest)
           ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.signOut),
-            onTap: () => _signOut(context, ref),
+            leading: const Icon(Icons.cloud_upload_outlined),
+            title: Text(l10n.saveProgress),
+            subtitle: Text(l10n.guestDaysLeft(session.guestDaysLeft)),
+            onTap: () => context.push('/save-progress'),
           ),
-        ],
-      ),
+        ListTile(
+          leading: const Icon(Icons.logout),
+          title: Text(l10n.signOut),
+          onTap: () => _signOut(context, ref),
+        ),
+      ],
     );
   }
 }

@@ -302,5 +302,19 @@
   "channelManual": "By hand",
   "provenanceDeclared": "Declared by you",
   "provenanceInferred": "Inferred and confirmed by you",
-  "provenanceCorrected": "Corrected by you"
+  "provenanceCorrected": "Corrected by you",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "textSize": "Text size",
+  "coachControls": "How Kairos behaves",
+  "coachControlsScale": "0 is the lowest, 3 the highest.",
+  "coachInference": "Inference",
+  "coachIntervention": "Intervention",
+  "coachAutonomy": "Autonomy",
+  "coachTolerance": "Tolerance",
+  "priorityAreas": "Priority areas",
+  "noPriority": "None"
 }

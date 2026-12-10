@@ -36,8 +36,9 @@ class ApiClient {
   /// Called when the API rejects a guest whose period is over.
   void Function()? onGuestExpired;
 
-  /// The API takes the language of new accounts from it.
-  final String? languageCode;
+  /// The language of the answers. The API also takes the one of new accounts
+  /// from it.
+  String? languageCode;
 
   final TokenStore _tokens;
   final http.Client _http;
