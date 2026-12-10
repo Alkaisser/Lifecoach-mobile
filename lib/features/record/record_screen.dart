@@ -6,9 +6,9 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
-import '../home/home.dart';
 import '../voice/voice_input.dart';
 import 'draft_card.dart';
+import 'progress_refresh.dart';
 import 'record_draft.dart';
 
 /// The `+` sheet: a phrase becomes proposed records that the user edits and
@@ -97,7 +97,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
       );
       if (!mounted) return;
       setState(() => _drafts.remove(draft));
-      ref.invalidate(homeProvider);
+      refreshProgress(ref);
     }
     ScaffoldMessenger.of(
       context,

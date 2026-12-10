@@ -221,5 +221,25 @@
         "type": "int"
       }
     }
+  },
+  "daysWithData": "{days} of the last 7 days with data",
+  "weekTotal": "Last 7 days: {total} {unit}",
+  "noDataThisWeek": "No data in the last 7 days",
+  "@daysWithData": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@weekTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

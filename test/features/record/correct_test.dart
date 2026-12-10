@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../areas/areas_test.dart' show detail;
 import '../auth/fake_api.dart';
 import '../metrics/metrics_test.dart' show metric, record;
 
@@ -15,6 +16,7 @@ void main() {
         'areas': [area('a1', 'Sleep', icon: 'sleep', active: true)],
       },
     );
+    api.replies['/areas/a1/detail'] = detail('essential');
     api.replies['/metrics/catalog'] = (
       200,
       {
@@ -45,6 +47,7 @@ void main() {
     await pumpApp(tester, api, stored: {'session_token': 't'});
     await tapText(tester, 'Areas');
     await tapText(tester, 'Sleep');
+    await tapText(tester, 'Metrics');
     await tapText(tester, 'Hours slept');
     await tapText(tester, '7.5 h');
 

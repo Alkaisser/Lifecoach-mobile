@@ -33,6 +33,7 @@ class FakeApi {
     '/auth/logout': (204, null),
     '/home': (200, {'empty': true, 'areas': <Object?>[]}),
     '/metrics/catalog': (200, {'metrics': <Object?>[]}),
+    '/progress/areas': (200, {'areas': <Object?>[]}),
     'GET /areas': (
       200,
       {

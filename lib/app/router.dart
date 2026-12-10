@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/areas/area_screen.dart';
 import '../features/areas/areas_screen.dart';
 import '../features/auth/account_screen.dart';
 import '../features/auth/code_screen.dart';
@@ -121,6 +122,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       _modal(rootKey, '/record', const RecordScreen(key: ValueKey('/record'))),
+      GoRoute(
+        path: '/area/:id',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: AreaScreen(
+            key: const ValueKey('/area'),
+            areaId: state.pathParameters['id']!,
+          ),
+        ),
+      ),
       GoRoute(
         path: '/records/:id',
         parentNavigatorKey: rootKey,

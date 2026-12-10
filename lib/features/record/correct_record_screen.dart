@@ -8,8 +8,8 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
-import '../home/home.dart';
 import 'draft_card.dart';
+import 'progress_refresh.dart';
 import 'record_draft.dart';
 
 final _historyProvider = FutureProvider.autoDispose
@@ -81,7 +81,7 @@ class _CorrectionFormState extends ConsumerState<_CorrectionForm>
           _draft.toRecord(source: 'manual', isNew: false),
         );
     if (!mounted) return;
-    ref.invalidate(homeProvider);
+    refreshProgress(ref);
     context.pop();
   });
 

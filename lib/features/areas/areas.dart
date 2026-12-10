@@ -10,6 +10,18 @@ final areasProvider = FutureProvider.autoDispose<List<Area>>(
   retry: noRetry,
 );
 
+final areaTrendsProvider = FutureProvider.autoDispose<List<AreaTrend>>(
+  (ref) => ref.watch(apiClientProvider).areaTrends(),
+  retry: noRetry,
+);
+
+final areaDetailProvider = FutureProvider.autoDispose
+    .family<AreaDetail, (String, DetailLevel)>(
+      (ref, key) =>
+          ref.watch(apiClientProvider).areaDetail(key.$1, level: key.$2),
+      retry: noRetry,
+    );
+
 IconData areaIcon(String icon) => switch (icon) {
   'nutrition' => Icons.restaurant,
   'exercise' => Icons.fitness_center,

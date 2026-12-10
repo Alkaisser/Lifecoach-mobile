@@ -51,6 +51,7 @@ class HomeScreen extends ConsumerWidget {
                         leading: Icon(areaIcon(area.icon)),
                         title: Text(area.name),
                         subtitle: Text(trendLabel(l10n, area.trend)),
+                        onTap: () => context.push('/area/${area.areaId}'),
                       ),
                   ],
           ),

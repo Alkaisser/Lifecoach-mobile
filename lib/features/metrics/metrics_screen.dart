@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../areas/areas.dart';
 import '../auth/api_action.dart';
 import 'metric_sheet.dart';
 import 'metrics.dart';
@@ -21,7 +22,9 @@ class MetricsScreen extends ConsumerStatefulWidget {
 class _MetricsScreenState extends ConsumerState<MetricsScreen> with ApiAction {
   Future<void> _activate(Metric metric, bool active) => run(() async {
     await ref.read(apiClientProvider).activateMetric(metric.id, active: active);
-    if (mounted) ref.invalidate(metricsProvider);
+    if (!mounted) return;
+    ref.invalidate(metricsProvider);
+    ref.invalidate(areaDetailProvider);
   });
 
   @override

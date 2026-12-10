@@ -143,5 +143,8 @@
   "trendStable": "Estable",
   "trendDown": "En bajada",
   "trendNotEnoughData": "Aún faltan datos",
-  "trendNoData": "Sin datos todavía"
+  "trendNoData": "Sin datos todavía",
+  "daysWithData": "{days} de los últimos 7 días con datos",
+  "weekTotal": "Últimos 7 días: {total} {unit}",
+  "noDataThisWeek": "Sin datos en los últimos 7 días"
 }
