@@ -172,6 +172,24 @@ void main() {
     );
   });
 
+  test('the time zone of the device is sent as tz', () async {
+    await tokens.write('secret');
+    final api = ApiClient(
+      baseUrl: Uri.parse('https://api.test/api/v1'),
+      tokens: tokens,
+      timeZone: () async => 'America/Lima',
+      http: MockClient((request) async {
+        requests.add(request);
+        return http.Response('{"goals": []}', 200);
+      }),
+    );
+
+    expect(await api.listGoals(), isEmpty);
+
+    expect(requests.single.url.queryParameters, {'tz': 'America/Lima'});
+    expect(requests.single.headers['Authorization'], 'Bearer secret');
+  });
+
   // Only inside the workspace (ADR-005): the app CI does not have the main repo.
   final contract = File('../contracts/openapi.json');
   test('the client covers every operation of the contract', () async {
@@ -201,11 +219,30 @@ void main() {
         consents: _consents,
       ),
       () => api.logout(),
+      () => api.listAreas(),
+      () => api.createArea(name: 'n', icon: 'i'),
+      () => api.updateArea('{id}', active: true),
+      () => api.listMetrics(areaId: 'a'),
+      () => api.getMetric('{id}'),
+      () => api.activateMetric('{id}', active: true),
+      () => api.metricProgress('{id}'),
+      () => api.areaTrends(),
+      () => api.listGoals(),
+      () => api.createGoal(title: 't', kind: GoalKind.oneOff),
+      () => api.createRecord(const NewRecord(areaId: 'a', source: 'manual')),
+      () => api.getRecord('{id}'),
+      () => api.correctRecord(
+        '{id}',
+        const NewRecord(areaId: 'a', source: 'manual'),
+      ),
     ];
     for (final call in calls) {
       await expectLater(call(), throwsA(isA<ApiException>()));
     }
 
-    expect({for (final r in requests) '${r.method} ${r.url.path}'}, expected);
+    expect({
+      for (final r in requests)
+        '${r.method} ${Uri.decodeComponent(r.url.path)}',
+    }, expected);
   }, skip: contract.existsSync() ? false : 'main repo not checked out');
 }

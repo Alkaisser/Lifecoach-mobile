@@ -15,6 +15,7 @@ class ApiClient {
     required this._http,
     this.deviceId,
     this.languageCode,
+    this.timeZone,
   });
 
   static const _timeout = Duration(seconds: 15);
@@ -24,6 +25,9 @@ class ApiClient {
 
   /// Installation id, used by the API to limit requests.
   final Future<String> Function()? deviceId;
+
+  /// IANA time zone of the device, which defines what "today" is.
+  final Future<String?> Function()? timeZone;
 
   /// Called when the API rejects a guest whose period is over.
   void Function()? onGuestExpired;
@@ -82,6 +86,125 @@ class ApiClient {
     await _post('/auth/logout', null, true);
   }
 
+  Future<List<Area>> listAreas() async {
+    final json = await _get('/areas');
+    return _list(json['areas'], Area.fromJson);
+  }
+
+  Future<Area> createArea({
+    required String name,
+    required String icon,
+    String? aspiration,
+  }) async {
+    return Area.fromJson(
+      await _post('/areas', {
+        'name': name,
+        'icon': icon,
+        'aspiration': ?aspiration,
+      }, true),
+    );
+  }
+
+  /// A [priorityRank] of 0 removes the priority.
+  Future<Area> updateArea(String id, {bool? active, int? priorityRank}) async {
+    return Area.fromJson(
+      await _send(
+        'PATCH',
+        '/areas/$id',
+        body: {'active': ?active, 'priority_rank': ?priorityRank},
+        authenticated: true,
+      ),
+    );
+  }
+
+  Future<List<Metric>> listMetrics({String? areaId}) async {
+    final json = await _get('/metrics/catalog', {'area_id': ?areaId});
+    return _list(json['metrics'], Metric.fromJson);
+  }
+
+  Future<MetricDetail> getMetric(String id) async {
+    return MetricDetail.fromJson(await _get('/metrics/$id'));
+  }
+
+  Future<Metric> activateMetric(String id, {required bool active}) async {
+    return Metric.fromJson(
+      await _post('/metrics/$id/activate', {'active': active}, true),
+    );
+  }
+
+  Future<MetricSeries> metricProgress(String id, {int? days}) async {
+    return MetricSeries.fromJson(
+      await _get('/metrics/$id/progress', {
+        ...await _today(),
+        'days': ?days?.toString(),
+      }),
+    );
+  }
+
+  Future<List<AreaTrend>> areaTrends() async {
+    final json = await _get('/progress/areas', await _today());
+    return _list(json['areas'], AreaTrend.fromJson);
+  }
+
+  Future<List<Goal>> listGoals() async {
+    final json = await _get('/goals', await _today());
+    return _list(json['goals'], Goal.fromJson);
+  }
+
+  Future<Goal> createGoal({
+    required String title,
+    required GoalKind kind,
+    GoalTarget? target,
+  }) async {
+    return Goal.fromJson(
+      await _send(
+        'POST',
+        '/goals',
+        query: await _today(),
+        body: {
+          'title': title,
+          'kind': kind.wire,
+          if (target != null) 'metrics': [target.toJson()],
+        },
+        authenticated: true,
+      ),
+    );
+  }
+
+  Future<Record> createRecord(NewRecord record) async {
+    return Record.fromJson(
+      await _post('/records', await _recordBody(record), true),
+    );
+  }
+
+  Future<RecordHistory> getRecord(String id) async {
+    return RecordHistory.fromJson(await _get('/records/$id'));
+  }
+
+  Future<Record> correctRecord(
+    String id,
+    NewRecord correction, {
+    String? reason,
+  }) async {
+    return Record.fromJson(
+      await _post('/records/$id/versions', {
+        ...await _recordBody(correction),
+        'change_reason': ?reason,
+      }, true),
+    );
+  }
+
+  Future<Map<String, String>> _today() async => {'tz': ?await timeZone?.call()};
+
+  Future<Json> _recordBody(NewRecord record) async => {
+    ...record.toJson(),
+    'tz': await timeZone?.call() ?? 'UTC',
+  };
+
+  List<T> _list<T>(Object? items, T Function(Json json) fromJson) => [
+    for (final item in items! as List<Object?>) fromJson(item! as Json),
+  ];
+
   Json _verification(
     String email,
     String challengeId,
@@ -94,12 +217,20 @@ class ApiClient {
     'consents': consents.toJson(),
   };
 
+  Future<Json> _get(String path, [Map<String, String>? query]) =>
+      _send('GET', path, query: query, authenticated: true);
+
+  Future<Json> _post(String path, [Json? body, bool authenticated = false]) =>
+      _send('POST', path, body: body, authenticated: authenticated);
+
   /// Returns the JSON body, empty for responses without one.
-  Future<Json> _post(
-    String path, [
+  Future<Json> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
     Json? body,
     bool authenticated = false,
-  ]) async {
+  }) async {
     final token = authenticated ? await _tokens.read() : null;
     final headers = {
       'Accept': 'application/json',
@@ -109,14 +240,20 @@ class ApiClient {
       if (token != null) 'Authorization': 'Bearer $token',
     };
 
+    final request = http.Request(
+      method,
+      baseUrl.replace(
+        path: '${baseUrl.path}$path',
+        queryParameters: query == null || query.isEmpty ? null : query,
+      ),
+    )..headers.addAll(headers);
+    if (body != null) request.bodyBytes = utf8.encode(jsonEncode(body));
+
     final http.Response response;
     try {
       response = await _http
-          .post(
-            baseUrl.replace(path: '${baseUrl.path}$path'),
-            headers: headers,
-            body: body == null ? null : jsonEncode(body),
-          )
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(_timeout);
     } on Exception {
       throw const ApiException(status: 0, code: 'network');

@@ -148,6 +148,7 @@ void main() {
   ) async {
     await pumpApp(tester, api);
     await tapText(tester, 'Try without an account');
+    await tapText(tester, 'Skip');
     await tapText(tester, 'Profile');
     await tapText(tester, 'Sign out');
     await tapText(tester, 'Sign out and lose my data');

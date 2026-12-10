@@ -19,7 +19,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with ApiAction {
     final guest = await ref.read(apiClientProvider).startGuest();
     await ref
         .read(sessionProvider.notifier)
-        .start(guest.token, guestExpiresAt: guest.expiresAt);
+        .start(guest.token, guestExpiresAt: guest.expiresAt, isNew: true);
   });
 
   @override

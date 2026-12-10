@@ -42,9 +42,9 @@ void main() {
     await pumpApp(tester, api);
     await tapText(tester, 'Try without an account');
 
-    expect(screen('/home'), findsOneWidget);
-    expect(api.paths, ['/auth/guest']);
-    expect(api.requests.single.body, isEmpty);
+    expect(screen('/onboarding/areas'), findsOneWidget);
+    expect(api.paths, ['/auth/guest', '/areas']);
+    expect(api.requests.first.body, isEmpty);
     expect(await storage.read(key: 'session_token'), 'guest-token');
     expect(await storage.read(key: 'guest_expires_at'), isNotNull);
   });
@@ -78,7 +78,7 @@ void main() {
     await enterCode(tester, '123456');
     await tapText(tester, 'Verify');
 
-    expect(screen('/home'), findsOneWidget);
+    expect(screen('/onboarding/areas'), findsOneWidget);
     expect(api.body('/auth/email/verify'), {
       'email': 'ana@example.com',
       'challenge_id': 'challenge-1',
@@ -87,6 +87,19 @@ void main() {
     });
     expect(await storage.read(key: 'session_token'), 'user-token');
     expect(await storage.read(key: 'guest_expires_at'), isNull);
+  });
+
+  testWidgets('signing in again goes to /home', (tester) async {
+    api.replies['/auth/email/verify'] = (
+      200,
+      {'token': 'user-token', 'is_guest': false, 'created': false},
+    );
+    await pumpApp(tester, api);
+    await openCodeScreen(tester);
+    await enterCode(tester, '123456');
+    await tapText(tester, 'Verify');
+
+    expect(screen('/home'), findsOneWidget);
   });
 
   testWidgets('news is a separate, optional consent (AC-6)', (tester) async {
@@ -165,6 +178,7 @@ void main() {
   testWidgets('a guest confirms before signing out', (tester) async {
     await pumpApp(tester, api);
     await tapText(tester, 'Try without an account');
+    await tapText(tester, 'Skip');
     await tapText(tester, 'Profile');
 
     await tapText(tester, 'Sign out');

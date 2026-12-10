@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/areas/areas_screen.dart';
 import '../features/auth/account_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/email_form.dart';
@@ -9,6 +10,9 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/onboarding/choose_areas_screen.dart';
+import '../features/onboarding/custom_area_screen.dart';
+import '../features/onboarding/depth_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'placeholder_screen.dart';
 import 'tab_shell.dart';
@@ -40,7 +44,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? null
             : '/save-progress';
       }
-      return signedOutRoute ? '/home' : null;
+      if (!signedOutRoute) return null;
+      return session.isNew ? '/onboarding/areas' : '/home';
     },
     routes: [
       GoRoute(
@@ -61,11 +66,34 @@ final routerProvider = Provider<GoRouter>((ref) {
           request: state.extra! as CodeRequest,
         ),
       ),
+      GoRoute(
+        path: '/onboarding/areas',
+        builder: (context, state) =>
+            const ChooseAreasScreen(key: ValueKey('/onboarding/areas')),
+      ),
+      GoRoute(
+        path: '/onboarding/custom-area',
+        builder: (context, state) =>
+            const CustomAreaScreen(key: ValueKey('/onboarding/custom-area')),
+      ),
+      GoRoute(
+        path: '/onboarding/depth',
+        builder: (context, state) =>
+            const DepthScreen(key: ValueKey('/onboarding/depth')),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => TabShell(shell: shell),
         branches: [
           _tab('/home', (l10n) => l10n.tabHome),
-          _tab('/areas', (l10n) => l10n.tabAreas),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/areas',
+                builder: (context, state) =>
+                    const AreasScreen(key: ValueKey('/areas')),
+              ),
+            ],
+          ),
           _tab('/coach', (l10n) => l10n.tabCoach),
           StatefulShellBranch(
             routes: [
