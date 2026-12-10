@@ -171,7 +171,7 @@ void main() {
     await tapText(tester, 'Sign out');
 
     expect(screen('/welcome'), findsOneWidget);
-    expect(api.paths, ['/auth/logout']);
+    expect(api.paths.where((path) => path != '/home'), ['/auth/logout']);
     expect(await storage.read(key: 'session_token'), isNull);
   });
 

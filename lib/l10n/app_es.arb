@@ -127,5 +127,21 @@
   "errorAudioTooLong": "La grabación es muy larga. Que dure menos de 60 segundos.",
   "useDeviceStt": "Usar el reconocimiento de voz del teléfono",
   "correctRecord": "Corregir registro",
-  "previousVersions": "Versiones anteriores"
+  "previousVersions": "Versiones anteriores",
+  "goodMorning": "Buenos días",
+  "goodAfternoon": "Buenas tardes",
+  "goodEvening": "Buenas noches",
+  "homeEmpty": "Todavía no hay registros. Cuéntame una cosa que hiciste hoy y empezamos por ahí.",
+  "addFirstRecord": "Añadir mi primer registro",
+  "labelObservation": "Observación",
+  "labelHypothesis": "Hipótesis",
+  "nudgeMinutes": "Unos {minutes} min",
+  "done": "Hecho",
+  "nudgeDone": "Hecho por hoy. Bien.",
+  "nudgeDoesNotFit": "No encaja",
+  "trendUp": "En subida",
+  "trendStable": "Estable",
+  "trendDown": "En bajada",
+  "trendNotEnoughData": "Aún faltan datos",
+  "trendNoData": "Sin datos todavía"
 }

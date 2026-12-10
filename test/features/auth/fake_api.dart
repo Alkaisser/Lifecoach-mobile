@@ -31,6 +31,7 @@ class FakeApi {
     ),
     '/auth/guest/save-progress': (200, {'is_guest': false}),
     '/auth/logout': (204, null),
+    '/home': (200, {'empty': true, 'areas': <Object?>[]}),
     '/metrics/catalog': (200, {'metrics': <Object?>[]}),
     'GET /areas': (
       200,

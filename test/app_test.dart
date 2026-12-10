@@ -1,12 +1,29 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifecoach/app/app.dart';
+import 'package:http/testing.dart';
 import 'package:lifecoach/app/theme.dart';
+import 'package:lifecoach/core/api/api.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/auth/fake_api.dart' show FakeApi;
+
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: LifeCoachApp()));
+  // Home loads data: answer it without a network or a native side.
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('lifecoach/device'),
+    (call) async => 'America/Lima',
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        httpClientProvider.overrideWithValue(MockClient(FakeApi().handle)),
+      ],
+      child: const LifeCoachApp(),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

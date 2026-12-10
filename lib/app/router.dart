@@ -12,6 +12,7 @@ import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/new_goal_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/metrics/metrics_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
@@ -89,7 +90,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => TabShell(shell: shell),
         branches: [
-          _tab('/home', (l10n) => l10n.tabHome),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) =>
+                    const HomeScreen(key: ValueKey('/home')),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(

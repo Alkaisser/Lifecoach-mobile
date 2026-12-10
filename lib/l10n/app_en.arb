@@ -198,5 +198,28 @@
   "errorAudioTooLong": "The recording is too long. Keep it under 60 seconds.",
   "useDeviceStt": "Use the phone's speech recognition",
   "correctRecord": "Correct record",
-  "previousVersions": "Previous versions"
+  "previousVersions": "Previous versions",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "homeEmpty": "Nothing recorded yet. Tell me one thing you did today and we start from there.",
+  "addFirstRecord": "Add my first record",
+  "labelObservation": "Observation",
+  "labelHypothesis": "Hypothesis",
+  "nudgeMinutes": "About {minutes} min",
+  "done": "Done",
+  "nudgeDone": "Done today. Well done.",
+  "nudgeDoesNotFit": "It does not fit",
+  "trendUp": "Going up",
+  "trendStable": "Steady",
+  "trendDown": "Going down",
+  "trendNotEnoughData": "Not enough data yet",
+  "trendNoData": "No data yet",
+  "@nudgeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

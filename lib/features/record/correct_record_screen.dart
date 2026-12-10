@@ -8,6 +8,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
+import '../home/home.dart';
 import 'draft_card.dart';
 import 'record_draft.dart';
 
@@ -79,7 +80,9 @@ class _CorrectionFormState extends ConsumerState<_CorrectionForm>
           widget.history.record.id,
           _draft.toRecord(source: 'manual', isNew: false),
         );
-    if (mounted) context.pop();
+    if (!mounted) return;
+    ref.invalidate(homeProvider);
+    context.pop();
   });
 
   @override
