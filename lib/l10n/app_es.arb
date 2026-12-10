@@ -172,5 +172,6 @@
   "accept": "Aceptar",
   "reject": "Rechazar",
   "proposalAccepted": "Aceptada",
-  "proposalRejected": "Rechazada"
+  "proposalRejected": "Rechazada",
+  "voiceMode": "Modo voz"
 }

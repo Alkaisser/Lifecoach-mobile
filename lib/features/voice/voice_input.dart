@@ -18,9 +18,12 @@ enum _Step { idle, listening, transcribing }
 /// The microphone: listens, transcribes and hands the text over. A failed
 /// transcription can be retried without speaking again.
 class VoiceInput extends ConsumerStatefulWidget {
-  const VoiceInput({required this.onTranscript, super.key});
+  const VoiceInput({required this.onTranscript, this.orb, super.key});
 
   final void Function(String text, String sttEngine) onTranscript;
+
+  /// What shows how loud the user is, instead of the small circle.
+  final Widget Function(double level)? orb;
 
   @override
   ConsumerState<VoiceInput> createState() => _VoiceInputState();
@@ -135,6 +138,21 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
     _error = message;
   });
 
+  Widget _circle(ColorScheme colors) => SizedBox(
+    height: 96,
+    child: Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 80),
+        width: 48 + 48 * _level,
+        height: 48 + 48 * _level,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.primary.withValues(alpha: 0.4),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -144,20 +162,7 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
       children: [
         if (_step == _Step.listening) ...[
           Semantics(liveRegion: true, child: Text(l10n.listening)),
-          SizedBox(
-            height: 96,
-            child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 80),
-                width: 48 + 48 * _level,
-                height: 48 + 48 * _level,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.primary.withValues(alpha: 0.4),
-                ),
-              ),
-            ),
-          ),
+          widget.orb?.call(_level) ?? _circle(colors),
           FilledButton.icon(
             onPressed: _finish,
             icon: const Icon(Icons.stop),

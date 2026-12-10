@@ -285,5 +285,6 @@
   "accept": "Accept",
   "reject": "Reject",
   "proposalAccepted": "Accepted",
-  "proposalRejected": "Rejected"
+  "proposalRejected": "Rejected",
+  "voiceMode": "Voice mode"
 }

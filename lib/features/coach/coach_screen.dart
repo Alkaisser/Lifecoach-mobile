@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/async_view.dart';
@@ -51,7 +52,16 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
     final sending = _sending;
     final failure = _failure;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabCoach)),
+      appBar: AppBar(
+        title: Text(l10n.tabCoach),
+        actions: [
+          IconButton(
+            tooltip: l10n.voiceMode,
+            icon: const Icon(Icons.mic),
+            onPressed: () => context.push('/coach/voice'),
+          ),
+        ],
+      ),
       body: AsyncView(
         value: ref.watch(coachChatProvider),
         onRetry: () => ref.invalidate(coachChatProvider),

@@ -12,6 +12,7 @@ import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/coach/coach_screen.dart';
+import '../features/coach/voice_mode/voice_mode_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/new_goal_screen.dart';
 import '../features/home/home_screen.dart';
@@ -167,6 +168,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             areaId: state.pathParameters['areaId']!,
           ),
         ),
+      ),
+      _modal(
+        rootKey,
+        '/coach/voice',
+        const VoiceModeScreen(key: ValueKey('/coach/voice')),
       ),
       _modal(rootKey, '/goals', const GoalsScreen(key: ValueKey('/goals'))),
       _modal(
