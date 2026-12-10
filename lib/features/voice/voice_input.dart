@@ -51,11 +51,13 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
     _level = 0;
   }
 
+  /// Listening shows only once the microphone is on, so it cannot be stopped
+  /// before it starts.
   Future<void> _start() async {
+    if (_capture != null) return; // already starting
     setState(() {
       _error = null;
       _transcribe = null;
-      _step = _Step.listening;
     });
     final onDevice = ref.read(useDeviceSttProvider).value ?? false;
     final Capture<Object> capture = onDevice
@@ -70,6 +72,7 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
       if (mounted) _fail(message);
       return;
     }
+    setState(() => _step = _Step.listening);
     _levels = capture.levels.listen(
       (level) => setState(() => _level = level),
       onDone: _finish,
