@@ -261,5 +261,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "discoverTogether": "Let's find out together",
+  "discoverQuestionWish": "What would you like to feel better about?",
+  "discoverQuestionObstacle": "What gets in the way today?",
+  "discoverSleep": "Sleep better",
+  "discoverMove": "Move more",
+  "discoverLearn": "Learn something",
+  "discoverTime": "I have little time",
+  "discoverTired": "I am tired",
+  "discoverStart": "I don't know where to start",
+  "yourAnswer": "Your answer",
+  "discoverRequest": "Help me choose 2 or 3 areas to follow and explain why, without numeric goals. What I would like to feel better about: {wish}. What gets in the way: {obstacle}.",
+  "@discoverRequest": {"placeholders": {"wish": {"type": "String"}, "obstacle": {"type": "String"}}},
+  "followTheseAreas": "Follow these areas",
+  "chooseMyself": "I'd rather choose"
 }

@@ -508,13 +508,23 @@ class Proposal {
   Proposal.fromJson(Json json)
     : id = json['id']! as String,
       kind = json['kind']! as String,
-      status = json['status']! as String;
+      status = json['status']! as String,
+      changes = [
+        ..._items(json['areas'], _name),
+        ..._items(json['metrics'], _name),
+        ?(json['goal'] as Json?)?['title'] as String?,
+      ];
+
+  static String _name(Json json) => json['name']! as String;
 
   final String id;
   final String kind;
 
   /// `pending`, `accepted` or `rejected`.
   final String status;
+
+  /// Names of what accepting it would change.
+  final List<String> changes;
 }
 
 class Explanation {
