@@ -11,12 +11,16 @@ class AsyncView<T> extends StatelessWidget {
     required this.value,
     required this.onRetry,
     required this.builder,
+    this.describe = errorMessage,
     super.key,
   });
 
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(T data) builder;
+
+  /// The words for a failed call.
+  final String Function(AppLocalizations l10n, ApiException error) describe;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,7 @@ class AsyncView<T> extends StatelessWidget {
             children: [
               Text(
                 error is ApiException
-                    ? errorMessage(l10n, error)
+                    ? describe(l10n, error)
                     : l10n.errorUnknown,
               ),
               TextButton(onPressed: onRetry, child: Text(l10n.tryAgain)),

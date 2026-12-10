@@ -4,27 +4,28 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/areas/area_screen.dart';
 import '../features/areas/areas_screen.dart';
-import '../features/auth/account_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/email_form.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/coach/coach_screen.dart';
+import '../features/coach/voice_mode/voice_mode_screen.dart';
+import '../features/coach/why/why_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/new_goal_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/metrics/metrics_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
+import '../features/onboarding/discover/discover_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/record/correct_record_screen.dart';
 import '../features/record/record_screen.dart';
-import '../l10n/app_localizations.dart';
-import 'placeholder_screen.dart';
 import 'tab_shell.dart';
-
-typedef _Title = String Function(AppLocalizations l10n);
 
 const _signedOutRoutes = {'/welcome', '/login', '/code'};
 
@@ -79,6 +80,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             const ChooseAreasScreen(key: ValueKey('/onboarding/areas')),
       ),
       GoRoute(
+        path: '/onboarding/discover',
+        builder: (context, state) =>
+            const DiscoverScreen(key: ValueKey('/onboarding/discover')),
+      ),
+      GoRoute(
         path: '/onboarding/custom-area',
         builder: (context, state) =>
             const CustomAreaScreen(key: ValueKey('/onboarding/custom-area')),
@@ -109,13 +115,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          _tab('/coach', (l10n) => l10n.tabCoach),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/coach',
+                builder: (context, state) =>
+                    const CoachScreen(key: ValueKey('/coach')),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/profile',
                 builder: (context, state) =>
-                    const AccountScreen(key: ValueKey('/profile')),
+                    const ProfileScreen(key: ValueKey('/profile')),
               ),
             ],
           ),
@@ -157,6 +171,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      _modal(
+        rootKey,
+        '/coach/voice',
+        const VoiceModeScreen(key: ValueKey('/coach/voice')),
+      ),
+      GoRoute(
+        path: '/why/:insightId',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: WhyScreen(
+            key: const ValueKey('/why'),
+            insightId: state.pathParameters['insightId']!,
+          ),
+        ),
+      ),
+      _modal(
+        rootKey,
+        '/notifications',
+        const NotificationsScreen(key: ValueKey('/notifications')),
+      ),
       _modal(rootKey, '/goals', const GoalsScreen(key: ValueKey('/goals'))),
       _modal(
         rootKey,
@@ -187,15 +223,3 @@ GoRoute _modal(GlobalKey<NavigatorState> rootKey, String path, Widget child) =>
         child: child,
       ),
     );
-
-StatefulShellBranch _tab(String path, _Title title) => StatefulShellBranch(
-  routes: [
-    GoRoute(path: path, builder: (context, state) => _screen(path, title)),
-  ],
-);
-
-Widget _screen(String path, _Title title) => Builder(
-  key: ValueKey(path),
-  builder: (context) =>
-      PlaceholderScreen(title: title(AppLocalizations.of(context))),
-);

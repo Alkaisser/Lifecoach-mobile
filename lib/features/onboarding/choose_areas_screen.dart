@@ -56,6 +56,11 @@ class _ChooseAreasScreenState extends ConsumerState<ChooseAreasScreen>
         builder: (areas) => ListView(
           padding: const EdgeInsets.all(8),
           children: [
+            ListTile(
+              leading: const Icon(Icons.explore_outlined),
+              title: Text(l10n.discoverTogether),
+              onTap: () => context.push('/onboarding/discover'),
+            ),
             for (final area in areas)
               CheckboxListTile(
                 secondary: Icon(areaIcon(area.icon)),

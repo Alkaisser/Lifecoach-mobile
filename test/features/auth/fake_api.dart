@@ -45,6 +45,12 @@ class FakeApi {
     ),
   };
 
+  /// Every call fails as without a network.
+  bool offline = false;
+
+  /// Answers wait for it, to look at the app in the meantime.
+  Future<void>? hold;
+
   List<String> get paths => [for (final r in requests) _path(r)];
 
   Map<String, Object?> body(String path) => jsonDecode(
@@ -59,9 +65,12 @@ class FakeApi {
   static String _path(http.Request r) => r.url.path.replaceFirst('/api/v1', '');
 
   Future<http.Response> handle(http.Request request) async {
+    if (offline) throw http.ClientException('offline');
     requests.add(request);
+    await hold;
     final path = _path(request);
-    final (status, body) = replies['${request.method} $path'] ?? replies[path]!;
+    final (status, body) =
+        replies['${request.method} $path'] ?? replies[path] ?? (404, null);
     return http.Response(body == null ? '' : jsonEncode(body), status);
   }
 }

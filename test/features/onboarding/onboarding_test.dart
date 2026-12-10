@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/fake_api.dart';
+import '../profile/settings_reply.dart';
 
 void main() {
   late FakeApi api;
@@ -26,13 +27,17 @@ void main() {
     expect(api.body('/areas/a1'), {'active': true});
     expect(api.paths, isNot(contains('/areas/a2')));
 
-    await tapText(tester, 'Analytic');
+    api.replies['PATCH /me/settings'] = settingsReply();
+    expect(find.text('Analytic'), findsNothing, reason: 'never a default');
+    await tapText(tester, 'Functional');
     await tapText(tester, 'Suggest');
     await tapText(tester, 'Start');
 
     expect(screen('/home'), findsOneWidget);
-    expect(await storage.read(key: 'depth'), 'analytic');
-    expect(await storage.read(key: 'coach_intervention'), 'suggest');
+    expect(api.body('/me/settings'), {
+      'default_depth': 'functional',
+      'coach': {'intervention': 2},
+    });
   });
 
   testWidgets('a failed save stays on the areas and says why', (tester) async {

@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../profile/settings.dart';
 import '../record/record_row.dart';
 import 'areas.dart';
 import 'metric_chart.dart';
 
-/// One area in three levels of detail over the same data. It always starts at
-/// the essential one (AC-28).
+/// One area in three levels of detail over the same data. It starts at the
+/// default depth of the user, never at the analytical one (AC-28).
 class AreaScreen extends ConsumerStatefulWidget {
   const AreaScreen({required this.areaId, super.key});
 
@@ -28,7 +29,8 @@ class _AreaScreenState extends ConsumerState<AreaScreen> {
     DetailLevel.analytical: [7, 28, 90],
   };
 
-  DetailLevel _level = DetailLevel.essential;
+  /// Null shows the default depth.
+  DetailLevel? _chosen;
 
   /// Null shows every day of the level.
   int? _range;
@@ -36,9 +38,14 @@ class _AreaScreenState extends ConsumerState<AreaScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final provider = areaDetailProvider((widget.areaId, _level));
+    final level =
+        _chosen ??
+        DetailLevel.values.byName(
+          ref.watch(settingsProvider).value?.defaultDepth ?? 'essential',
+        );
+    final provider = areaDetailProvider((widget.areaId, level));
     final detail = ref.watch(provider);
-    final ranges = _ranges[_level];
+    final ranges = _ranges[level];
     return Scaffold(
       appBar: AppBar(title: Text(detail.value?.area.name ?? '')),
       body: Column(
@@ -53,9 +60,9 @@ class _AreaScreenState extends ConsumerState<AreaScreen> {
               ])
                 ButtonSegment(value: level, label: Text(label)),
             ],
-            selected: {_level},
+            selected: {level},
             onSelectionChanged: (selected) => setState(() {
-              _level = selected.single;
+              _chosen = selected.single;
               _range = null;
             }),
           ),

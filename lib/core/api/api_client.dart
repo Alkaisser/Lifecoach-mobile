@@ -36,8 +36,12 @@ class ApiClient {
   /// Called when the API rejects a guest whose period is over.
   void Function()? onGuestExpired;
 
-  /// The API takes the language of new accounts from it.
-  final String? languageCode;
+  /// Called when the API no longer takes the token of the device.
+  void Function()? onInvalidToken;
+
+  /// The language of the answers. The API also takes the one of new accounts
+  /// from it.
+  String? languageCode;
 
   final TokenStore _tokens;
   final http.Client _http;
@@ -411,6 +415,12 @@ class ApiClient {
     if (response.statusCode >= 300) {
       final problem = _problem(response);
       if (problem.code == 'guest_expired') onGuestExpired?.call();
+      // A late answer to an older token must not end a newer session.
+      if (problem.code == 'invalid_token' &&
+          token != null &&
+          token == await _tokens.read()) {
+        onInvalidToken?.call();
+      }
       throw problem;
     }
     if (response.bodyBytes.isEmpty) return const {};

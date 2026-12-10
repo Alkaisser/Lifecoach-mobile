@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api/api.dart';
+import '../../app/choices.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/api_action.dart';
+import '../profile/settings.dart';
 
-/// Depth of the views and how far the coach goes. The API has no settings yet,
-/// so both stay on the device.
+/// Default depth of the views and how far the coach goes.
 class DepthScreen extends ConsumerStatefulWidget {
   const DepthScreen({super.key});
 
@@ -14,67 +15,64 @@ class DepthScreen extends ConsumerStatefulWidget {
   ConsumerState<DepthScreen> createState() => _DepthScreenState();
 }
 
-class _DepthScreenState extends ConsumerState<DepthScreen> {
+class _DepthScreenState extends ConsumerState<DepthScreen> with ApiAction {
   String _depth = 'essential';
-  String _intervention = 'inform';
 
-  Future<void> _start() async {
+  /// The level of the intervention control; 0 would switch nudges off.
+  int _intervention = 1;
+
+  Future<void> _start() => run(() async {
     await ref
-        .read(tokenStoreProvider)
-        .writePreferences(depth: _depth, intervention: _intervention);
+        .read(settingsProvider.notifier)
+        .change(defaultDepth: _depth, coach: {'intervention': _intervention});
     if (mounted) context.go('/home');
-  }
-
-  Widget _choices(
-    Map<String, String> labels,
-    String selected,
-    void Function(String value) onSelected,
-  ) => Wrap(
-    spacing: 8,
-    children: [
-      for (final MapEntry(key: value, value: label) in labels.entries)
-        ChoiceChip(
-          label: Text(label),
-          selected: selected == value,
-          onSelected: (_) => setState(() => onSelected(value)),
-        ),
-    ],
-  );
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final title = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.depthTitle)),
+      appBar: AppBar(
+        title: Text(l10n.depthTitle),
+        actions: [
+          TextButton(
+            onPressed: () => context.go('/home'),
+            child: Text(l10n.skip),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text(l10n.depthQuestion, style: title),
           const SizedBox(height: 8),
-          _choices(
-            {
+          Choices(
+            labels: {
               'essential': l10n.depthEssential,
               'functional': l10n.depthFunctional,
-              'analytic': l10n.depthAnalytic,
             },
-            _depth,
-            (value) => _depth = value,
+            selected: _depth,
+            onSelected: (value) => setState(() => _depth = value),
           ),
           const SizedBox(height: 24),
           Text(l10n.coachQuestion, style: title),
           const SizedBox(height: 8),
-          _choices(
-            {
-              'inform': l10n.coachInform,
-              'suggest': l10n.coachSuggest,
-              'plan': l10n.coachPlan,
+          Choices(
+            labels: {
+              1: l10n.coachInform,
+              2: l10n.coachSuggest,
+              3: l10n.coachPlan,
             },
-            _intervention,
-            (value) => _intervention = value,
+            selected: _intervention,
+            onSelected: (value) => setState(() => _intervention = value),
           ),
           const SizedBox(height: 32),
-          FilledButton(onPressed: _start, child: Text(l10n.start)),
+          errorText(),
+          FilledButton(
+            onPressed: busy ? null : _start,
+            child: Text(l10n.start),
+          ),
         ],
       ),
     );

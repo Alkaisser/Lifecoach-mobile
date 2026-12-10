@@ -485,6 +485,16 @@ class CoachMessage {
           ? null
           : Proposal.fromJson(json['proposal']! as Json);
 
+  CoachMessage._(CoachMessage from, this.proposal)
+    : id = from.id,
+      role = from.role,
+      text = from.text,
+      label = from.label,
+      insightId = from.insightId;
+
+  CoachMessage withProposal(Proposal proposal) =>
+      CoachMessage._(this, proposal);
+
   final String id;
 
   /// `user` or `coach`.
@@ -508,26 +518,94 @@ class Proposal {
   Proposal.fromJson(Json json)
     : id = json['id']! as String,
       kind = json['kind']! as String,
-      status = json['status']! as String;
+      status = json['status']! as String,
+      changes = [
+        ..._items(json['areas'], _name),
+        ..._items(json['metrics'], _name),
+        ?(json['goal'] as Json?)?['title'] as String?,
+      ];
+
+  static String _name(Json json) => json['name']! as String;
 
   final String id;
   final String kind;
 
   /// `pending`, `accepted` or `rejected`.
   final String status;
+
+  /// Names of what accepting it would change.
+  final List<String> changes;
 }
 
 class Explanation {
   Explanation.fromJson(Json json)
     : label = json['label']! as String,
       text = json['text']! as String,
-      associationOnly = json['association_only']! as bool;
+      associationOnly = json['association_only']! as bool,
+      confidence = (json['confidence']! as num).toDouble(),
+      periodFrom = (json['period']! as Json)['from']! as String,
+      periodTo = (json['period']! as Json)['to']! as String,
+      metrics = _items(json['metrics'], EvidenceMetric.fromJson),
+      records = _items(json['records'], EvidenceRecord.fromJson);
 
   final String label;
   final String text;
 
   /// The evidence shows no cause.
   final bool associationOnly;
+
+  /// From 0 to 1.
+  final double confidence;
+
+  /// `yyyy-mm-dd`.
+  final String periodFrom;
+  final String periodTo;
+  final List<EvidenceMetric> metrics;
+  final List<EvidenceRecord> records;
+}
+
+class EvidenceMetric {
+  EvidenceMetric.fromJson(Json json)
+    : name = json['name']! as String,
+      unit = json['unit']! as String,
+      total = (json['total']! as num).toDouble(),
+      daysWithData = json['days_with_data']! as int,
+      formula = Formula.fromJson({
+        'version': json['formula_version'],
+        'expression': json['expression'],
+      });
+
+  final String name;
+  final String unit;
+  final double total;
+  final int daysWithData;
+  final Formula formula;
+}
+
+/// A record behind an insight, with where it came from.
+class EvidenceRecord {
+  EvidenceRecord.fromJson(Json json)
+    : areaName = json['area_name']! as String,
+      value = (json['value'] as num?)?.toDouble(),
+      unit = json['unit'] as String?,
+      localDate = json['local_date'] as String?,
+      source = json['source']! as String,
+      provenance = json['provenance']! as String,
+      sourceSpan = json['source_span'] as String?;
+
+  final String areaName;
+
+  /// Null is unknown, never zero.
+  final double? value;
+  final String? unit;
+  final String? localDate;
+
+  /// `text`, `voice` or `manual`.
+  final String source;
+
+  /// `declared`, `inferred_confirmed` or `corrected`.
+  final String provenance;
+  final String? sourceSpan;
 }
 
 class UserSettings {
@@ -559,10 +637,14 @@ class AppNotification {
     : id = json['id']! as String,
       kind = json['kind']! as String,
       text = json['text']! as String,
+      refId = json['ref_id']! as String,
       read = json['read']! as bool;
 
   final String id;
   final String kind;
   final String text;
+
+  /// The nudge or insight it is about.
+  final String refId;
   final bool read;
 }

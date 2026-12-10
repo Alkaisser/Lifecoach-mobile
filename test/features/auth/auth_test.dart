@@ -43,7 +43,7 @@ void main() {
     await tapText(tester, 'Try without an account');
 
     expect(screen('/onboarding/areas'), findsOneWidget);
-    expect(api.paths, ['/auth/guest', '/areas']);
+    expect(api.paths, ['/auth/guest', '/me/settings', '/areas']);
     expect(api.requests.first.body, isEmpty);
     expect(await storage.read(key: 'session_token'), 'guest-token');
     expect(await storage.read(key: 'guest_expires_at'), isNotNull);
@@ -171,7 +171,9 @@ void main() {
     await tapText(tester, 'Sign out');
 
     expect(screen('/welcome'), findsOneWidget);
-    expect(api.paths.where((path) => path != '/home'), ['/auth/logout']);
+    expect(api.paths.where((path) => path.startsWith('/auth/')), [
+      '/auth/logout',
+    ]);
     expect(await storage.read(key: 'session_token'), isNull);
   });
 
@@ -188,5 +190,14 @@ void main() {
     await tapText(tester, 'Sign out');
     await tapText(tester, 'Sign out and lose my data');
     expect(screen('/welcome'), findsOneWidget);
+  });
+
+  testWidgets('a rejected token signs out of the device', (tester) async {
+    api.fail('/home', 401, 'invalid_token');
+    await pumpApp(tester, api, stored: {'session_token': 'old'});
+
+    expect(screen('/welcome'), findsOneWidget);
+    expect(await storage.read(key: 'session_token'), isNull);
+    expect(api.paths, isNot(contains('/auth/logout')));
   });
 }
