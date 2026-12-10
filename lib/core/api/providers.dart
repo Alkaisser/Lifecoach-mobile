@@ -29,6 +29,7 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     baseUrl: ref.watch(apiBaseUrlProvider),
     tokens: ref.watch(tokenStoreProvider),
     http: ref.watch(httpClientProvider),
+    deviceId: ref.watch(tokenStoreProvider).deviceId,
     languageCode: PlatformDispatcher.instance.locale.languageCode,
   );
 });

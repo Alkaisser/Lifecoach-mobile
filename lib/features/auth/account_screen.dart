@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -38,10 +39,18 @@ class AccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final session = ref.watch(sessionProvider).value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
       body: ListView(
         children: [
+          if (session != null && session.isGuest)
+            ListTile(
+              leading: const Icon(Icons.cloud_upload_outlined),
+              title: Text(l10n.saveProgress),
+              subtitle: Text(l10n.guestDaysLeft(session.guestDaysLeft)),
+              onTap: () => context.push('/save-progress'),
+            ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.signOut),

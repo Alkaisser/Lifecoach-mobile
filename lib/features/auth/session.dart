@@ -10,6 +10,15 @@ class UserSession {
   final DateTime? guestExpiresAt;
 
   bool get isGuest => guestExpiresAt != null;
+
+  /// The guest has to save their progress to go on.
+  bool get guestExpired => guestExpiresAt?.isAfter(DateTime.now()) == false;
+
+  /// Days of the guest period that are left, counting the current one.
+  int get guestDaysLeft {
+    final left = guestExpiresAt?.difference(DateTime.now()) ?? Duration.zero;
+    return (left.inSeconds / Duration.secondsPerDay).ceil();
+  }
 }
 
 /// Null when there is no session.
@@ -22,6 +31,7 @@ class SessionController extends AsyncNotifier<UserSession?> {
 
   @override
   Future<UserSession?> build() async {
+    ref.watch(apiClientProvider).onGuestExpired = _expireGuest;
     try {
       if (await _tokens.read() == null) return null;
       return UserSession(guestExpiresAt: await _tokens.readGuestExpiry());
@@ -33,6 +43,19 @@ class SessionController extends AsyncNotifier<UserSession?> {
   Future<void> start(String token, {DateTime? guestExpiresAt}) async {
     await _tokens.write(token, guestExpiresAt: guestExpiresAt);
     state = AsyncData(UserSession(guestExpiresAt: guestExpiresAt));
+  }
+
+  /// The guest saved their progress: same token, now of an account.
+  Future<void> keepAccount() async {
+    await _tokens.writeGuestExpiry(null);
+    state = const AsyncData(UserSession());
+  }
+
+  Future<void> _expireGuest() async {
+    if (!(state.value?.isGuest ?? false)) return;
+    final now = DateTime.now();
+    await _tokens.writeGuestExpiry(now);
+    state = AsyncData(UserSession(guestExpiresAt: now));
   }
 
   /// Signs out of the device even when the API cannot be told.

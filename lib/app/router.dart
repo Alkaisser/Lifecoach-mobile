@@ -6,6 +6,7 @@ import '../features/auth/account_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/email_form.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -19,15 +20,25 @@ const _signedOutRoutes = {'/welcome', '/login', '/code'};
 final routerProvider = Provider<GoRouter>((ref) {
   final rootKey = GlobalKey<NavigatorState>();
   final sessionChanges = ValueNotifier(0);
-  ref.listen(sessionProvider, (_, _) => sessionChanges.value++);
+  // Only what the redirect reads: a refresh while a modal is popped restores it.
+  ref.listen(
+    sessionProvider.select(
+      (session) => (session.value == null, session.value?.guestExpired),
+    ),
+    (_, _) => sessionChanges.value++,
+  );
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: '/home',
     refreshListenable: sessionChanges,
     redirect: (context, state) {
       final signedOutRoute = _signedOutRoutes.contains(state.matchedLocation);
-      if (ref.read(sessionProvider).value == null) {
-        return signedOutRoute ? null : '/welcome';
+      final session = ref.read(sessionProvider).value;
+      if (session == null) return signedOutRoute ? null : '/welcome';
+      if (session.guestExpired) {
+        return state.matchedLocation == '/save-progress'
+            ? null
+            : '/save-progress';
       }
       return signedOutRoute ? '/home' : null;
     },
@@ -67,14 +78,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(
-        path: '/record',
-        parentNavigatorKey: rootKey,
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          fullscreenDialog: true,
-          child: _screen('/record', (l10n) => l10n.record),
-        ),
+      _modal(rootKey, '/record', _screen('/record', (l10n) => l10n.record)),
+      _modal(
+        rootKey,
+        '/save-progress',
+        const SaveProgressScreen(key: ValueKey('/save-progress')),
       ),
     ],
   );
@@ -84,6 +92,17 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+GoRoute _modal(GlobalKey<NavigatorState> rootKey, String path, Widget child) =>
+    GoRoute(
+      path: path,
+      parentNavigatorKey: rootKey,
+      pageBuilder: (context, state) => MaterialPage(
+        key: state.pageKey,
+        fullscreenDialog: true,
+        child: child,
+      ),
+    );
 
 StatefulShellBranch _tab(String path, _Title title) => StatefulShellBranch(
   routes: [

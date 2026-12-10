@@ -52,5 +52,19 @@
   "errorResendTooSoon": "Wait before asking for another code.",
   "errorEmailUnavailable": "We could not send the email. Try again later.",
   "errorNetwork": "No connection. Check your internet.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+  "saveProgress": "Save my progress",
+  "guestDaysLeft": "{days, plural, =1{1 day left without an account} other{{days} days left without an account}}",
+  "@guestDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "saveProgressIntro": "Add your email to keep everything you have recorded. It stays in this same account.",
+  "guestExpiredIntro": "Your 14 days without an account are over. Your data is still here: save it with your email to keep it and continue.",
+  "useAnotherEmail": "Use another email",
+  "existingAccountWarning": "If you sign in to it, what you recorded without an account is not moved there.",
+  "signInExisting": "Sign in to that account"
 }

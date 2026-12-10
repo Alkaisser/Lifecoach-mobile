@@ -38,5 +38,12 @@
   "errorResendTooSoon": "Espera antes de pedir otro código.",
   "errorEmailUnavailable": "No pudimos enviar el correo. Inténtalo más tarde.",
   "errorNetwork": "Sin conexión. Revisa tu internet.",
-  "errorUnknown": "Algo salió mal. Inténtalo otra vez."
+  "errorUnknown": "Algo salió mal. Inténtalo otra vez.",
+  "saveProgress": "Guardar mi progreso",
+  "guestDaysLeft": "{days, plural, =1{Te queda 1 día sin cuenta} other{Te quedan {days} días sin cuenta}}",
+  "saveProgressIntro": "Añade tu correo para conservar todo lo que has registrado. Se queda en esta misma cuenta.",
+  "guestExpiredIntro": "Tus 14 días sin cuenta terminaron. Tus datos siguen aquí: guárdalos con tu correo para conservarlos y seguir.",
+  "useAnotherEmail": "Usar otro correo",
+  "existingAccountWarning": "Si entras en ella, lo que registraste sin cuenta no se pasa a esa cuenta.",
+  "signInExisting": "Entrar en esa cuenta"
 }
