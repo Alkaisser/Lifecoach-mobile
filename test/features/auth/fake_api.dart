@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,8 @@ import 'package:lifecoach/app/app.dart';
 import 'package:lifecoach/core/api/api.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Answers by path; `replies[path]` can be changed during a test.
+/// Answers by `METHOD path`, or by path for any method; [replies] can be changed
+/// during a test.
 class FakeApi {
   final requests = <http.Request>[];
   final replies = <String, (int, Object?)>{
@@ -28,13 +30,23 @@ class FakeApi {
     ),
     '/auth/guest/save-progress': (200, {'is_guest': false}),
     '/auth/logout': (204, null),
+    '/metrics/catalog': (200, {'metrics': <Object?>[]}),
+    'GET /areas': (
+      200,
+      {
+        'areas': [
+          area('a1', 'Sleep', icon: 'sleep'),
+          area('a2', 'Studies', icon: 'studies'),
+        ],
+      },
+    ),
   };
 
   List<String> get paths => [for (final r in requests) _path(r)];
 
-  Map<String, Object?> body(String path) =>
-      jsonDecode(requests.lastWhere((r) => _path(r) == path).body)
-          as Map<String, Object?>;
+  Map<String, Object?> body(String path) => jsonDecode(
+    requests.lastWhere((r) => _path(r) == path && r.body.isNotEmpty).body,
+  ) as Map<String, Object?>;
 
   void fail(String path, int status, String code) => replies[path] = (
     status,
@@ -45,10 +57,28 @@ class FakeApi {
 
   Future<http.Response> handle(http.Request request) async {
     requests.add(request);
-    final (status, body) = replies[_path(request)]!;
+    final path = _path(request);
+    final (status, body) = replies['${request.method} $path'] ?? replies[path]!;
     return http.Response(body == null ? '' : jsonEncode(body), status);
   }
 }
+
+Map<String, Object?> area(
+  String id,
+  String name, {
+  String icon = 'personal',
+  bool active = false,
+}) => {
+  'id': id,
+  'slug': id,
+  'name': name,
+  'icon': icon,
+  'origin': 'official',
+  'record_type': 'note',
+  'aspiration': null,
+  'active': active,
+  'priority_rank': null,
+};
 
 Map<String, Object?> challenge(String id) => {
   'challenge_id': id,
@@ -71,6 +101,10 @@ Future<void> pumpApp(
   tester.platformDispatcher.localesTestValue = [const Locale('en')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   FlutterSecureStorage.setMockInitialValues({...stored});
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('lifecoach/device'),
+    (call) async => 'America/Lima',
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [httpClientProvider.overrideWithValue(MockClient(api.handle))],

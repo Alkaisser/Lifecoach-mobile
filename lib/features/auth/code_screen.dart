@@ -29,7 +29,9 @@ class CodeScreen extends ConsumerWidget {
                   code: code,
                   consents: request.consents,
                 );
-            await ref.read(sessionProvider.notifier).start(session.token);
+            await ref
+                .read(sessionProvider.notifier)
+                .start(session.token, isNew: session.created);
           },
         ),
       ),

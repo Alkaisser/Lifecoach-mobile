@@ -46,6 +46,15 @@ class TokenStore {
     await writeGuestExpiry(guestExpiresAt);
   }
 
+  /// Onboarding choices, kept here until the API has settings for them.
+  Future<void> writePreferences({
+    required String depth,
+    required String intervention,
+  }) async {
+    await _storage.write(key: 'depth', value: depth);
+    await _storage.write(key: 'coach_intervention', value: intervention);
+  }
+
   Future<void> delete() async {
     await _storage.delete(key: _key);
     await _storage.delete(key: _guestKey);

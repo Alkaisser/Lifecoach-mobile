@@ -5,9 +5,12 @@ import '../../core/api/api.dart';
 
 /// The signed in user, a guest or an account. The token stays in [TokenStore].
 class UserSession {
-  const UserSession({this.guestExpiresAt});
+  const UserSession({this.guestExpiresAt, this.isNew = false});
 
   final DateTime? guestExpiresAt;
+
+  /// Just created: the app goes to onboarding.
+  final bool isNew;
 
   bool get isGuest => guestExpiresAt != null;
 
@@ -40,9 +43,15 @@ class SessionController extends AsyncNotifier<UserSession?> {
     }
   }
 
-  Future<void> start(String token, {DateTime? guestExpiresAt}) async {
+  Future<void> start(
+    String token, {
+    DateTime? guestExpiresAt,
+    bool isNew = false,
+  }) async {
     await _tokens.write(token, guestExpiresAt: guestExpiresAt);
-    state = AsyncData(UserSession(guestExpiresAt: guestExpiresAt));
+    state = AsyncData(
+      UserSession(guestExpiresAt: guestExpiresAt, isNew: isNew),
+    );
   }
 
   /// The guest saved their progress: same token, now of an account.

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -24,6 +25,17 @@ final httpClientProvider = Provider<http.Client>((ref) {
   return client;
 });
 
+const _device = MethodChannel('lifecoach/device');
+
+/// Dart only knows abbreviations; the IANA name comes from the platform.
+Future<String?> _deviceTimeZone() async {
+  try {
+    return await _device.invokeMethod<String>('timeZone');
+  } on MissingPluginException {
+    return null; // no native side, for example on web: the API uses UTC
+  }
+}
+
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
     baseUrl: ref.watch(apiBaseUrlProvider),
@@ -31,5 +43,6 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     http: ref.watch(httpClientProvider),
     deviceId: ref.watch(tokenStoreProvider).deviceId,
     languageCode: PlatformDispatcher.instance.locale.languageCode,
+    timeZone: _deviceTimeZone,
   );
 });
