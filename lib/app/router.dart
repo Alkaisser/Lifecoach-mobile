@@ -10,6 +10,8 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/goals/goals_screen.dart';
+import '../features/goals/new_goal_screen.dart';
 import '../features/metrics/metrics_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
@@ -119,6 +121,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             areaId: state.pathParameters['areaId']!,
           ),
         ),
+      ),
+      _modal(rootKey, '/goals', const GoalsScreen(key: ValueKey('/goals'))),
+      _modal(
+        rootKey,
+        '/goals/new',
+        const NewGoalScreen(key: ValueKey('/goals/new')),
       ),
       _modal(
         rootKey,

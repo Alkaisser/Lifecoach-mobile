@@ -42,6 +42,11 @@ class AreasScreen extends ConsumerWidget {
                 title: Text(l10n.createOwnArea),
                 onTap: () => context.push('/onboarding/custom-area'),
               ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(l10n.goals),
+                onTap: () => context.push('/goals'),
+              ),
             ],
           );
         },

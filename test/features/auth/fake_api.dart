@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,10 @@ Future<void> pumpApp(
   tester.platformDispatcher.localesTestValue = [const Locale('en')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
   FlutterSecureStorage.setMockInitialValues({...stored});
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('lifecoach/device'),
+    (call) async => 'America/Lima',
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [httpClientProvider.overrideWithValue(MockClient(api.handle))],

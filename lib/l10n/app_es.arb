@@ -81,5 +81,21 @@
   "metricFormula": "Fórmula (versión {version})",
   "metricRecords": "Registros que la alimentan",
   "noRecords": "Sin registros todavía",
-  "unknownValue": "Desconocido"
+  "unknownValue": "Desconocido",
+  "goals": "Objetivos",
+  "newGoal": "Nuevo objetivo",
+  "noGoals": "Todavía no tienes objetivos.",
+  "goalActive": "En curso",
+  "goalAchieved": "Logrado",
+  "goalMaintenance": "En mantenimiento: lo estás sosteniendo",
+  "goalProgress": "{metric}: {current} de {target} {unit}",
+  "goalNoData": "{metric}: sin datos todavía, meta {target} {unit}",
+  "goalTitle": "¿Cuál es tu objetivo?",
+  "goalOneOff": "Una vez",
+  "goalRecurring": "Recurrente",
+  "goalMetric": "Medirlo con (opcional)",
+  "goalTarget": "Meta",
+  "perDay": "Por día",
+  "perWeek": "Por semana",
+  "createGoal": "Crear objetivo"
 }
