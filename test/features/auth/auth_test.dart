@@ -191,4 +191,13 @@ void main() {
     await tapText(tester, 'Sign out and lose my data');
     expect(screen('/welcome'), findsOneWidget);
   });
+
+  testWidgets('a rejected token signs out of the device', (tester) async {
+    api.fail('/home', 401, 'invalid_token');
+    await pumpApp(tester, api, stored: {'session_token': 'old'});
+
+    expect(screen('/welcome'), findsOneWidget);
+    expect(await storage.read(key: 'session_token'), isNull);
+    expect(api.paths, isNot(contains('/auth/logout')));
+  });
 }

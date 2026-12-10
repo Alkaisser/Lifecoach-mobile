@@ -34,7 +34,9 @@ class SessionController extends AsyncNotifier<UserSession?> {
 
   @override
   Future<UserSession?> build() async {
-    ref.watch(apiClientProvider).onGuestExpired = _expireGuest;
+    ref.watch(apiClientProvider)
+      ..onGuestExpired = _expireGuest
+      ..onInvalidToken = end;
     try {
       if (await _tokens.read() == null) return null;
       return UserSession(guestExpiresAt: await _tokens.readGuestExpiry());
