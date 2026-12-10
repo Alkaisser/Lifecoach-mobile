@@ -16,6 +16,7 @@ import '../features/metrics/metrics_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
+import '../features/record/correct_record_screen.dart';
 import '../features/record/record_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'placeholder_screen.dart';
@@ -111,6 +112,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       _modal(rootKey, '/record', const RecordScreen(key: ValueKey('/record'))),
+      GoRoute(
+        path: '/records/:id',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: CorrectRecordScreen(
+            key: const ValueKey('/records'),
+            recordId: state.pathParameters['id']!,
+          ),
+        ),
+      ),
       GoRoute(
         path: '/metrics/:areaId',
         parentNavigatorKey: rootKey,

@@ -125,5 +125,7 @@
   "nothingHeard": "No te entendí. Inténtalo otra vez o escríbelo.",
   "errorInvalidAudio": "No se pudo leer la grabación. Inténtalo otra vez o escríbelo.",
   "errorAudioTooLong": "La grabación es muy larga. Que dure menos de 60 segundos.",
-  "useDeviceStt": "Usar el reconocimiento de voz del teléfono"
+  "useDeviceStt": "Usar el reconocimiento de voz del teléfono",
+  "correctRecord": "Corregir registro",
+  "previousVersions": "Versiones anteriores"
 }

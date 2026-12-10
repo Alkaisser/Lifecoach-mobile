@@ -196,5 +196,7 @@
   "nothingHeard": "I did not catch that. Try again or type it.",
   "errorInvalidAudio": "That recording could not be read. Try again or type it.",
   "errorAudioTooLong": "The recording is too long. Keep it under 60 seconds.",
-  "useDeviceStt": "Use the phone's speech recognition"
+  "useDeviceStt": "Use the phone's speech recognition",
+  "correctRecord": "Correct record",
+  "previousVersions": "Previous versions"
 }
