@@ -241,5 +241,25 @@
         "type": "String"
       }
     }
+  },
+  "chartSummary": "{withData} of {days} days with data. Dashed bars: no data.",
+  "lastDays": "{days} days",
+  "latestRecords": "Latest records",
+  "@chartSummary": {
+    "placeholders": {
+      "withData": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

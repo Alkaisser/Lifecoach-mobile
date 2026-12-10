@@ -146,5 +146,8 @@
   "trendNoData": "Sin datos todavía",
   "daysWithData": "{days} de los últimos 7 días con datos",
   "weekTotal": "Últimos 7 días: {total} {unit}",
-  "noDataThisWeek": "Sin datos en los últimos 7 días"
+  "noDataThisWeek": "Sin datos en los últimos 7 días",
+  "chartSummary": "{withData} de {days} días con datos. Barras punteadas: sin datos.",
+  "lastDays": "{days} días",
+  "latestRecords": "Últimos registros"
 }
