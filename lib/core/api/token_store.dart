@@ -55,6 +55,12 @@ class TokenStore {
     await _storage.write(key: 'coach_intervention', value: intervention);
   }
 
+  Future<bool> readDeviceStt() async =>
+      await _storage.read(key: 'device_stt') == 'true';
+
+  Future<void> writeDeviceStt(bool enabled) =>
+      _storage.write(key: 'device_stt', value: '$enabled');
+
   Future<void> delete() async {
     await _storage.delete(key: _key);
     await _storage.delete(key: _guestKey);

@@ -96,12 +96,24 @@
   "noMetrics": "There are no metrics for this area yet.",
   "metricDefinition": "Definition",
   "metricUnit": "Unit: {unit}",
-  "@metricUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@metricUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "metricConfiguration": "My configuration",
   "metricActive": "Active",
   "metricInactive": "Not active",
   "metricFormula": "Formula (version {version})",
-  "@metricFormula": {"placeholders": {"version": {"type": "int"}}},
+  "@metricFormula": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
   "metricRecords": "Records that feed it",
   "noRecords": "No records yet",
   "unknownValue": "Unknown",
@@ -112,9 +124,36 @@
   "goalAchieved": "Achieved",
   "goalMaintenance": "In maintenance: you keep it up",
   "goalProgress": "{metric}: {current} of {target} {unit}",
-  "@goalProgress": {"placeholders": {"metric": {"type": "String"}, "current": {"type": "String"}, "target": {"type": "String"}, "unit": {"type": "String"}}},
+  "@goalProgress": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "goalNoData": "{metric}: no data yet, target {target} {unit}",
-  "@goalNoData": {"placeholders": {"metric": {"type": "String"}, "target": {"type": "String"}, "unit": {"type": "String"}}},
+  "@goalNoData": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "goalTitle": "What is your goal?",
   "goalOneOff": "One time",
   "goalRecurring": "Recurring",
@@ -122,5 +161,105 @@
   "goalTarget": "Target",
   "perDay": "Per day",
   "perWeek": "Per week",
-  "createGoal": "Create goal"
+  "createGoal": "Create goal",
+  "recordHint": "What did you do?",
+  "review": "Review",
+  "enterByHand": "Enter by hand",
+  "nothingToRecord": "I found nothing to record in that.",
+  "area": "Area",
+  "amount": "Amount",
+  "unit": "Unit",
+  "when": "When",
+  "unknownWhen": "Unknown date and time",
+  "recordType": "Type: {type}",
+  "typeStudy": "Study session",
+  "typeWorkout": "Workout",
+  "typeSleep": "Sleep",
+  "typeMeal": "Meal",
+  "typeActivity": "Activity",
+  "remove": "Remove",
+  "save": "Save",
+  "saved": "Saved",
+  "errorProviderUnavailable": "Kairos is not available right now. Try again or enter it by hand.",
+  "@recordType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "speak": "Speak",
+  "listening": "Listening…",
+  "stopListening": "Stop",
+  "transcribing": "Transcribing…",
+  "micUnavailable": "I cannot use the microphone. Allow it in the phone settings, or type instead.",
+  "nothingHeard": "I did not catch that. Try again or type it.",
+  "errorInvalidAudio": "That recording could not be read. Try again or type it.",
+  "errorAudioTooLong": "The recording is too long. Keep it under 60 seconds.",
+  "useDeviceStt": "Use the phone's speech recognition",
+  "correctRecord": "Correct record",
+  "previousVersions": "Previous versions",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "homeEmpty": "Nothing recorded yet. Tell me one thing you did today and we start from there.",
+  "addFirstRecord": "Add my first record",
+  "labelObservation": "Observation",
+  "labelHypothesis": "Hypothesis",
+  "nudgeMinutes": "About {minutes} min",
+  "done": "Done",
+  "nudgeDone": "Done today. Well done.",
+  "nudgeDoesNotFit": "It does not fit",
+  "trendUp": "Going up",
+  "trendStable": "Steady",
+  "trendDown": "Going down",
+  "trendNotEnoughData": "Not enough data yet",
+  "trendNoData": "No data yet",
+  "@nudgeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "daysWithData": "{days} of the last 7 days with data",
+  "weekTotal": "Last 7 days: {total} {unit}",
+  "noDataThisWeek": "No data in the last 7 days",
+  "@daysWithData": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@weekTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "chartSummary": "{withData} of {days} days with data. Dashed bars: no data.",
+  "lastDays": "{days} days",
+  "latestRecords": "Latest records",
+  "@chartSummary": {
+    "placeholders": {
+      "withData": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

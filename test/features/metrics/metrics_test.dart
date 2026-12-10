@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../areas/areas_test.dart' show detail;
 import '../auth/fake_api.dart';
 
 Map<String, Object?> metric({bool active = false}) => {
@@ -44,6 +45,7 @@ void main() {
         'areas': [area('a1', 'Sleep', active: true)],
       },
     );
+    api.replies['/areas/a1/detail'] = detail('essential');
     api.replies['/metrics/catalog'] = (
       200,
       {
@@ -64,6 +66,7 @@ void main() {
     await pumpApp(tester, api, stored: {'session_token': 't'});
     await tapText(tester, 'Areas');
     await tapText(tester, 'Sleep');
+    await tapText(tester, 'Metrics');
   }
 
   testWidgets('only the metrics that are switched on are activated (AC-30)', (

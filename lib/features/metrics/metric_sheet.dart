@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../record/record_row.dart';
 
 final _detailProvider = FutureProvider.autoDispose.family<MetricDetail, String>(
   (ref, id) => ref.watch(apiClientProvider).getMetric(id),
@@ -32,7 +32,6 @@ class _MetricSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final detail = _detailProvider(metricId);
-    final number = NumberFormat.decimalPattern(l10n.localeName);
     final title = Theme.of(context).textTheme.titleMedium;
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -61,18 +60,7 @@ class _MetricSheet extends ConsumerWidget {
             heading(l10n.metricRecords),
             if (data.records.isEmpty) Text(l10n.noRecords),
             for (final record in data.records)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(record.localDate ?? l10n.unknownValue),
-                  Text(
-                    record.value == null
-                        ? l10n.unknownValue
-                        : '${number.format(record.value)} ${record.unit ?? ''}'
-                              .trim(),
-                  ),
-                ],
-              ),
+              RecordRow(record, onCorrected: () => ref.invalidate(detail)),
           ],
         );
       },

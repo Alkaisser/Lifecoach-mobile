@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -19,6 +20,9 @@ class ApiClient {
   });
 
   static const _timeout = Duration(seconds: 15);
+
+  /// For uploads and answers that wait for a model.
+  static const _slowTimeout = Duration(seconds: 60);
 
   /// Includes the API prefix, for example `https://host/api/v1`.
   final Uri baseUrl;
@@ -194,11 +198,152 @@ class ApiClient {
     );
   }
 
+  /// Proposes the records said in [text]. Saves nothing.
+  Future<Interpretation> interpret(String text) async {
+    return Interpretation.fromJson(
+      await _send(
+        'POST',
+        '/records/interpret',
+        body: {'text': text, 'tz': await _zone()},
+        authenticated: true,
+        slow: true,
+      ),
+    );
+  }
+
+  /// [audio] is an non-fragmented m4a of at most 60 s and 1 MB.
+  Future<Transcript> transcribe(Uint8List audio) async {
+    return Transcript.fromJson(
+      await _send(
+        'POST',
+        '/voice/transcribe',
+        audio: audio,
+        authenticated: true,
+        slow: true,
+      ),
+    );
+  }
+
+  Future<AreaDetail> areaDetail(
+    String id, {
+    DetailLevel level = DetailLevel.essential,
+  }) async {
+    return AreaDetail.fromJson(
+      await _get('/areas/$id/detail', {...await _today(), 'level': level.name}),
+    );
+  }
+
+  Future<Home> home() async {
+    return Home.fromJson(
+      await _send(
+        'GET',
+        '/home',
+        query: await _today(),
+        authenticated: true,
+        slow: true,
+      ),
+    );
+  }
+
+  Future<Nudge> completeNudge(String id) async {
+    return Nudge.fromJson(await _post('/nudges/$id/done', null, true));
+  }
+
+  /// Returns a smaller nudge that replaces this one.
+  Future<Nudge> swapNudge(String id) async {
+    return Nudge.fromJson(
+      await _send('POST', '/nudges/$id/swap', authenticated: true, slow: true),
+    );
+  }
+
+  Future<List<CoachMessage>> coachMessages() async {
+    final json = await _get('/coach/messages');
+    return _list(json['messages'], CoachMessage.fromJson);
+  }
+
+  Future<CoachExchange> sendCoachMessage(
+    String text, {
+    String channel = 'text',
+    String? sttEngine,
+  }) async {
+    return CoachExchange.fromJson(
+      await _send(
+        'POST',
+        '/coach/messages',
+        body: {
+          'text': text,
+          'channel': channel,
+          'stt_engine': ?sttEngine,
+          'tz': await _zone(),
+        },
+        authenticated: true,
+        slow: true,
+      ),
+    );
+  }
+
+  Future<Explanation> explainInsight(String id) async {
+    return Explanation.fromJson(await _get('/insights/$id/explanation'));
+  }
+
+  Future<Proposal> answerProposal(String id, {required bool accept}) async {
+    return Proposal.fromJson(
+      await _send(
+        'POST',
+        '/proposals/$id/${accept ? 'accept' : 'reject'}',
+        query: await _today(),
+        authenticated: true,
+      ),
+    );
+  }
+
+  Future<UserSettings> getSettings() async {
+    return UserSettings.fromJson(await _get('/me/settings'));
+  }
+
+  /// Only the given values change.
+  Future<UserSettings> updateSettings({
+    String? theme,
+    String? language,
+    double? textScale,
+    String? defaultDepth,
+    Map<String, int>? coach,
+  }) async {
+    return UserSettings.fromJson(
+      await _send(
+        'PATCH',
+        '/me/settings',
+        body: {
+          'theme': ?theme,
+          'language': ?language,
+          'text_scale': ?textScale,
+          'default_depth': ?defaultDepth,
+          'coach': ?coach,
+        },
+        authenticated: true,
+      ),
+    );
+  }
+
+  Future<Notifications> listNotifications() async {
+    return Notifications.fromJson(await _get('/notifications'));
+  }
+
+  Future<void> readNotification(String id) async {
+    await _post('/notifications/$id/read', null, true);
+  }
+
+  Future<void> readAllNotifications() async {
+    await _post('/notifications/read-all', null, true);
+  }
+
+  Future<String> _zone() async => await timeZone?.call() ?? 'UTC';
+
   Future<Map<String, String>> _today() async => {'tz': ?await timeZone?.call()};
 
   Future<Json> _recordBody(NewRecord record) async => {
     ...record.toJson(),
-    'tz': await timeZone?.call() ?? 'UTC',
+    'tz': await _zone(),
   };
 
   List<T> _list<T>(Object? items, T Function(Json json) fromJson) => [
@@ -229,12 +374,15 @@ class ApiClient {
     String path, {
     Map<String, String>? query,
     Json? body,
+    Uint8List? audio,
     bool authenticated = false,
+    bool slow = false,
   }) async {
     final token = authenticated ? await _tokens.read() : null;
     final headers = {
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
+      if (audio != null) 'Content-Type': 'audio/mp4',
       'X-Device-Id': ?await deviceId?.call(),
       'Accept-Language': ?languageCode,
       if (token != null) 'Authorization': 'Bearer $token',
@@ -248,13 +396,14 @@ class ApiClient {
       ),
     )..headers.addAll(headers);
     if (body != null) request.bodyBytes = utf8.encode(jsonEncode(body));
+    if (audio != null) request.bodyBytes = audio;
 
     final http.Response response;
     try {
       response = await _http
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(_timeout);
+          .timeout(slow ? _slowTimeout : _timeout);
     } on Exception {
       throw const ApiException(status: 0, code: 'network');
     }

@@ -1,0 +1,169 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api/api.dart';
+import '../../l10n/app_localizations.dart';
+import '../areas/areas.dart';
+import '../auth/api_action.dart';
+import '../voice/voice_input.dart';
+import 'draft_card.dart';
+import 'progress_refresh.dart';
+import 'record_draft.dart';
+
+/// The `+` sheet: a phrase becomes proposed records that the user edits and
+/// confirms, or the user fills one by hand. Nothing is saved before that.
+class RecordScreen extends ConsumerStatefulWidget {
+  const RecordScreen({super.key});
+
+  @override
+  ConsumerState<RecordScreen> createState() => _RecordScreenState();
+}
+
+class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
+  final _phrase = TextEditingController();
+  final _drafts = <RecordDraft>[];
+  Interpretation? _interpretation;
+  bool _manual = false;
+
+  /// Set while the phrase comes from the microphone.
+  String? _sttEngine;
+
+  /// The one of the phrase the drafts were proposed from.
+  String? _draftsEngine;
+
+  @override
+  void dispose() {
+    _phrase.dispose();
+    for (final draft in _drafts) {
+      draft.dispose();
+    }
+    super.dispose();
+  }
+
+  void _replaceDrafts(Iterable<RecordDraft> drafts) {
+    // The old fields are still mounted until the next frame.
+    final old = [..._drafts];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final draft in old) {
+        draft.dispose();
+      }
+    });
+    _drafts
+      ..clear()
+      ..addAll(drafts);
+  }
+
+  void _heard(String text, String sttEngine) {
+    setState(() {
+      _phrase.text = text;
+      _sttEngine = sttEngine;
+    });
+    _interpret();
+  }
+
+  Future<void> _interpret() => run(() async {
+    final sttEngine = _sttEngine;
+    final result = await ref
+        .read(apiClientProvider)
+        .interpret(_phrase.text.trim());
+    if (!mounted) return;
+    setState(() {
+      _manual = false;
+      _draftsEngine = sttEngine;
+      _interpretation = result;
+      _replaceDrafts(result.events.map(RecordDraft.proposed));
+    });
+  });
+
+  void _enterByHand() => setState(() {
+    _manual = true;
+    _interpretation = null;
+    _replaceDrafts([RecordDraft(start: DateTime.now())]);
+  });
+
+  /// Saved records leave the list, so a retry only sends the others.
+  Future<void> _save() => run(() async {
+    final api = ref.read(apiClientProvider);
+    for (final draft in [..._drafts]) {
+      await api.createRecord(
+        draft.toRecord(
+          source: _manual
+              ? 'manual'
+              : (_draftsEngine == null ? 'text' : 'voice'),
+          provenance: _manual ? 'declared' : 'inferred_confirmed',
+          sttEngine: _manual ? null : _draftsEngine,
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _drafts.remove(draft));
+      refreshProgress(ref);
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saved)));
+    context.pop();
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final areas = ref.watch(areasProvider).value ?? const <Area>[];
+    final question = _interpretation?.question;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.record)),
+      // Not a lazy list: every draft stays mounted while scrolling.
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey('phrase'),
+              controller: _phrase,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: 2000,
+              decoration: InputDecoration(hintText: l10n.recordHint),
+              onChanged: (text) => setState(() {
+                if (text.isEmpty) _sttEngine = null;
+              }),
+            ),
+            VoiceInput(onTranscript: _heard),
+            FilledButton(
+              onPressed: busy || _phrase.text.trim().isEmpty
+                  ? null
+                  : _interpret,
+              child: Text(l10n.review),
+            ),
+            TextButton(
+              onPressed: busy ? null : _enterByHand,
+              child: Text(l10n.enterByHand),
+            ),
+            if (busy) const LinearProgressIndicator(),
+            if (question != null) Text(question),
+            if (question == null && _interpretation?.events.isEmpty == true)
+              Text(l10n.nothingToRecord),
+            for (final (index, draft) in _drafts.indexed)
+              DraftCard(
+                key: ObjectKey(draft),
+                draft: draft,
+                areas: areas,
+                index: index,
+                onChanged: () => setState(() {}),
+                onRemove: () => setState(() => _drafts.remove(draft)),
+              ),
+            errorText(),
+            if (_drafts.isNotEmpty)
+              FilledButton(
+                onPressed: busy || !_drafts.every((draft) => draft.isValid)
+                    ? null
+                    : _save,
+                child: Text(l10n.save),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -30,7 +31,9 @@ class FakeApi {
     ),
     '/auth/guest/save-progress': (200, {'is_guest': false}),
     '/auth/logout': (204, null),
+    '/home': (200, {'empty': true, 'areas': <Object?>[]}),
     '/metrics/catalog': (200, {'metrics': <Object?>[]}),
+    '/progress/areas': (200, {'areas': <Object?>[]}),
     'GET /areas': (
       200,
       {
@@ -97,6 +100,7 @@ Future<void> pumpApp(
   WidgetTester tester,
   FakeApi api, {
   Map<String, String> stored = const {},
+  List<Override> overrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [const Locale('en')];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -107,7 +111,10 @@ Future<void> pumpApp(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [httpClientProvider.overrideWithValue(MockClient(api.handle))],
+      overrides: [
+        httpClientProvider.overrideWithValue(MockClient(api.handle)),
+        ...overrides,
+      ],
       child: const LifeCoachApp(),
     ),
   );

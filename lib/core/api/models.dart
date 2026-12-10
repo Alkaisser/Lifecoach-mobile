@@ -1,5 +1,13 @@
 typedef Json = Map<String, Object?>;
 
+DateTime? _time(Object? value) =>
+    value == null ? null : DateTime.parse(value as String);
+
+List<T> _items<T>(Object? items, T Function(Json json) fromJson) => [
+  for (final item in items as List<Object?>? ?? const [])
+    fromJson(item! as Json),
+];
+
 class Consents {
   const Consents({
     required this.terms,
@@ -54,6 +62,7 @@ class Area {
     : id = json['id']! as String,
       name = json['name']! as String,
       icon = json['icon']! as String,
+      slug = json['slug']! as String,
       aspiration = json['aspiration'] as String?,
       active = json['active']! as bool,
       priorityRank = json['priority_rank'] as int?;
@@ -61,6 +70,9 @@ class Area {
   final String id;
   final String name;
   final String icon;
+
+  /// Defines the record type of the area.
+  final String slug;
   final String? aspiration;
 
   /// The user follows this area.
@@ -122,9 +134,13 @@ class Record {
       version = json['version']! as int,
       areaId = json['area_id']! as String,
       localDate = json['local_date'] as String?,
+      occurredStart = _time(json['occurred_start']),
+      occurredEnd = _time(json['occurred_end']),
       value = (json['value'] as num?)?.toDouble(),
       unit = json['unit'] as String?,
-      knowledgeState = json['knowledge_state']! as String;
+      knowledgeState = json['knowledge_state']! as String,
+      payload = json['payload'] as Json?,
+      sourceSpan = json['source_span'] as String?;
 
   final String id;
   final int version;
@@ -133,10 +149,19 @@ class Record {
   /// `yyyy-mm-dd`, null when the moment is unknown.
   final String? localDate;
 
+  final DateTime? occurredStart;
+  final DateTime? occurredEnd;
+
   /// Null is unknown, never zero.
   final double? value;
   final String? unit;
   final String knowledgeState;
+
+  /// Details that depend on the record type.
+  final Json? payload;
+
+  /// The words the record was taken from.
+  final String? sourceSpan;
 }
 
 /// A record or the correction of one. The client adds the time zone.
@@ -148,7 +173,12 @@ class NewRecord {
     this.unit,
     this.knowledgeState,
     this.occurredStart,
+    this.occurredEnd,
     this.clientRecordId,
+    this.provenance,
+    this.sttEngine,
+    this.sourceSpan,
+    this.payload,
   });
 
   final String areaId;
@@ -159,6 +189,15 @@ class NewRecord {
   final String? unit;
   final String? knowledgeState;
   final DateTime? occurredStart;
+  final DateTime? occurredEnd;
+
+  /// `inferred_confirmed` for a confirmed proposal; corrections do not take it.
+  final String? provenance;
+
+  /// Only for `voice`.
+  final String? sttEngine;
+  final String? sourceSpan;
+  final Json? payload;
 
   /// The same one when retrying a creation; corrections do not take it.
   final String? clientRecordId;
@@ -170,7 +209,12 @@ class NewRecord {
     'unit': ?unit,
     'knowledge_state': ?knowledgeState,
     'occurred_start': ?occurredStart?.toUtc().toIso8601String(),
+    'occurred_end': ?occurredEnd?.toUtc().toIso8601String(),
     'client_record_id': ?clientRecordId,
+    'provenance': ?provenance,
+    'stt_engine': ?sttEngine,
+    'source_span': ?sourceSpan,
+    'payload': ?payload,
   };
 }
 
@@ -294,4 +338,231 @@ class GoalProgress {
   final double? current;
   final double target;
   final String unit;
+}
+
+/// What the API understood from a phrase, still to be confirmed.
+class Interpretation {
+  Interpretation.fromJson(Json json)
+    : events = _items(json['events'], ProposedEvent.fromJson),
+      question = json['clarification_question'] as String?;
+
+  final List<ProposedEvent> events;
+  final String? question;
+}
+
+class ProposedEvent {
+  ProposedEvent.fromJson(Json json)
+    : areaId = json['area_id']! as String,
+      value = (json['value'] as num?)?.toDouble(),
+      unit = json['unit'] as String?,
+      knowledgeState = json['knowledge_state']! as String,
+      occurredStart = _time(json['occurred_start']),
+      occurredEnd = _time(json['occurred_end']),
+      sourceSpan = json['source_span'] as String?;
+
+  final String areaId;
+
+  /// Null is unknown, never zero.
+  final double? value;
+  final String? unit;
+  final String knowledgeState;
+  final DateTime? occurredStart;
+  final DateTime? occurredEnd;
+  final String? sourceSpan;
+}
+
+class Transcript {
+  Transcript.fromJson(Json json)
+    : text = json['transcript']! as String,
+      sttEngine = json['stt_engine']! as String;
+
+  final String text;
+  final String sttEngine;
+}
+
+enum DetailLevel { essential, functional, analytical }
+
+class AreaDetail {
+  AreaDetail.fromJson(Json json)
+    : area = Area.fromJson(json['area']! as Json),
+      trend = json['trend']! as String,
+      daysWithData = json['days_with_data']! as int,
+      metrics = _items(json['metrics'], AreaMetric.fromJson),
+      records = _items(json['records'], Record.fromJson);
+
+  final Area area;
+
+  /// `up`, `stable`, `down`, `not_enough_data` or `no_data`.
+  final String trend;
+
+  /// Of the last seven.
+  final int daysWithData;
+  final List<AreaMetric> metrics;
+
+  /// The latest ones, only at the analytical level.
+  final List<Record> records;
+}
+
+class AreaMetric {
+  AreaMetric.fromJson(Json json)
+    : id = json['metric_id']! as String,
+      name = json['name']! as String,
+      unit = json['unit']! as String,
+      weekTotal = (json['week_total'] as num?)?.toDouble(),
+      days = _items(json['days'], MetricDay.fromJson),
+      formula = json['formula'] == null
+          ? null
+          : Formula.fromJson(json['formula']! as Json);
+
+  final String id;
+  final String name;
+  final String unit;
+
+  /// Null without data, never zero.
+  final double? weekTotal;
+
+  /// Oldest first, ending today; empty at the essential level.
+  final List<MetricDay> days;
+
+  /// Only at the analytical level.
+  final Formula? formula;
+}
+
+class Home {
+  Home.fromJson(Json json)
+    : empty = json['empty']! as bool,
+      observation = json['observation'] == null
+          ? null
+          : Observation.fromJson(json['observation']! as Json),
+      nudge = json['nudge'] == null
+          ? null
+          : Nudge.fromJson(json['nudge']! as Json),
+      areas = _items(json['areas'], AreaTrend.fromJson);
+
+  /// No records yet.
+  final bool empty;
+  final Observation? observation;
+  final Nudge? nudge;
+  final List<AreaTrend> areas;
+}
+
+class Observation {
+  Observation.fromJson(Json json)
+    : insightId = json['insight_id']! as String,
+      label = json['label']! as String,
+      text = json['text']! as String;
+
+  final String insightId;
+
+  /// `observation` or `hypothesis`.
+  final String label;
+  final String text;
+}
+
+class Nudge {
+  Nudge.fromJson(Json json)
+    : id = json['id']! as String,
+      text = json['text']! as String,
+      minutes = json['minutes']! as int,
+      status = json['status']! as String;
+
+  final String id;
+  final String text;
+  final int minutes;
+
+  /// `open`, `done` or `swapped`.
+  final String status;
+}
+
+class CoachMessage {
+  CoachMessage.fromJson(Json json)
+    : id = json['id']! as String,
+      role = json['role']! as String,
+      text = json['text']! as String,
+      label = json['label'] as String?,
+      insightId = json['insight_id'] as String?,
+      proposal = json['proposal'] == null
+          ? null
+          : Proposal.fromJson(json['proposal']! as Json);
+
+  final String id;
+
+  /// `user` or `coach`.
+  final String role;
+  final String text;
+  final String? label;
+  final String? insightId;
+  final Proposal? proposal;
+}
+
+class CoachExchange {
+  CoachExchange.fromJson(Json json)
+    : message = CoachMessage.fromJson(json['message']! as Json),
+      reply = CoachMessage.fromJson(json['reply']! as Json);
+
+  final CoachMessage message;
+  final CoachMessage reply;
+}
+
+class Proposal {
+  Proposal.fromJson(Json json)
+    : id = json['id']! as String,
+      kind = json['kind']! as String,
+      status = json['status']! as String;
+
+  final String id;
+  final String kind;
+
+  /// `pending`, `accepted` or `rejected`.
+  final String status;
+}
+
+class Explanation {
+  Explanation.fromJson(Json json)
+    : label = json['label']! as String,
+      text = json['text']! as String,
+      associationOnly = json['association_only']! as bool;
+
+  final String label;
+  final String text;
+
+  /// The evidence shows no cause.
+  final bool associationOnly;
+}
+
+class UserSettings {
+  UserSettings.fromJson(Json json)
+    : theme = json['theme']! as String,
+      language = json['language']! as String,
+      textScale = (json['text_scale']! as num).toDouble(),
+      defaultDepth = json['default_depth']! as String,
+      coach = (json['coach']! as Json).cast<String, int>();
+
+  final String theme;
+  final String language;
+  final double textScale;
+  final String defaultDepth;
+  final Map<String, int> coach;
+}
+
+class Notifications {
+  Notifications.fromJson(Json json)
+    : unread = json['unread']! as int,
+      items = _items(json['notifications'], AppNotification.fromJson);
+
+  final int unread;
+  final List<AppNotification> items;
+}
+
+class AppNotification {
+  AppNotification.fromJson(Json json)
+    : id = json['id']! as String,
+      kind = json['kind']! as String,
+      text = json['text']! as String,
+      read = json['read']! as bool;
+
+  final String id;
+  final String kind;
+  final String text;
+  final bool read;
 }

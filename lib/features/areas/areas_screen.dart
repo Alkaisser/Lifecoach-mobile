@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/async_view.dart';
+import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import 'areas.dart';
 
@@ -20,16 +21,24 @@ class AreasScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(areasProvider),
         builder: (areas) {
           final followed = areas.where((area) => area.active);
+          // The list is useful without the trends, so their failure is silent.
+          final trends = {
+            for (final trend
+                in ref.watch(areaTrendsProvider).value ?? <AreaTrend>[])
+              trend.areaId: trend.trend,
+          };
           return ListView(
             children: [
               for (final area in followed)
                 ListTile(
                   leading: Icon(areaIcon(area.icon)),
                   title: Text(area.name),
-                  subtitle: area.aspiration == null
-                      ? null
-                      : Text(area.aspiration!),
-                  onTap: () => context.push('/metrics/${area.id}'),
+                  subtitle: switch (trends[area.id]) {
+                    final trend? => Text(trendLabel(l10n, trend)),
+                    null =>
+                      area.aspiration == null ? null : Text(area.aspiration!),
+                  },
+                  onTap: () => context.push('/area/${area.id}'),
                 ),
               if (followed.isEmpty)
                 ListTile(
