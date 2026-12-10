@@ -6,7 +6,6 @@
   "tabCoach": "Coach",
   "tabProfile": "Perfil",
   "record": "Registrar",
-  "comingSoon": "Próximamente",
   "welcomeTagline": "Tu vida, paso a paso.",
   "tryWithoutAccount": "Probar sin cuenta",
   "signInWithEmail": "Entrar con correo",
@@ -162,5 +161,16 @@
   "yourAnswer": "Tu respuesta",
   "discoverRequest": "Ayúdame a elegir 2 o 3 áreas para seguir y explícame por qué, sin metas numéricas. En qué me gustaría sentirme mejor: {wish}. Qué me lo pone difícil: {obstacle}.",
   "followTheseAreas": "Seguir estas áreas",
-  "chooseMyself": "Prefiero elegir yo"
+  "chooseMyself": "Prefiero elegir yo",
+  "labelProposal": "Propuesta",
+  "kairosTyping": "Kairos está escribiendo…",
+  "coachOffline": "Kairos necesita conexión. Revisa tu internet.",
+  "coachHint": "Escribe a Kairos",
+  "send": "Enviar",
+  "askMyWeek": "¿Cómo fue mi semana?",
+  "askWhatToTry": "¿Qué puedo probar hoy?",
+  "accept": "Aceptar",
+  "reject": "Rechazar",
+  "proposalAccepted": "Aceptada",
+  "proposalRejected": "Rechazada"
 }

@@ -6,7 +6,6 @@
   "tabCoach": "Coach",
   "tabProfile": "Profile",
   "record": "Record",
-  "comingSoon": "Coming soon",
   "welcomeTagline": "Your life, one step at a time.",
   "tryWithoutAccount": "Try without an account",
   "signInWithEmail": "Sign in with email",
@@ -275,5 +274,16 @@
   "discoverRequest": "Help me choose 2 or 3 areas to follow and explain why, without numeric goals. What I would like to feel better about: {wish}. What gets in the way: {obstacle}.",
   "@discoverRequest": {"placeholders": {"wish": {"type": "String"}, "obstacle": {"type": "String"}}},
   "followTheseAreas": "Follow these areas",
-  "chooseMyself": "I'd rather choose"
+  "chooseMyself": "I'd rather choose",
+  "labelProposal": "Proposal",
+  "kairosTyping": "Kairos is typing…",
+  "coachOffline": "Kairos needs a connection. Check your internet.",
+  "coachHint": "Write to Kairos",
+  "send": "Send",
+  "askMyWeek": "How was my week?",
+  "askWhatToTry": "What could I try today?",
+  "accept": "Accept",
+  "reject": "Reject",
+  "proposalAccepted": "Accepted",
+  "proposalRejected": "Rejected"
 }

@@ -485,6 +485,16 @@ class CoachMessage {
           ? null
           : Proposal.fromJson(json['proposal']! as Json);
 
+  CoachMessage._(CoachMessage from, this.proposal)
+    : id = from.id,
+      role = from.role,
+      text = from.text,
+      label = from.label,
+      insightId = from.insightId;
+
+  CoachMessage withProposal(Proposal proposal) =>
+      CoachMessage._(this, proposal);
+
   final String id;
 
   /// `user` or `coach`.

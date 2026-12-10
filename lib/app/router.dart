@@ -11,6 +11,7 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/save_progress/save_progress_screen.dart';
 import '../features/auth/session.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/coach/coach_screen.dart';
 import '../features/goals/goals_screen.dart';
 import '../features/goals/new_goal_screen.dart';
 import '../features/home/home_screen.dart';
@@ -21,11 +22,7 @@ import '../features/onboarding/depth_screen.dart';
 import '../features/onboarding/discover/discover_screen.dart';
 import '../features/record/correct_record_screen.dart';
 import '../features/record/record_screen.dart';
-import '../l10n/app_localizations.dart';
-import 'placeholder_screen.dart';
 import 'tab_shell.dart';
-
-typedef _Title = String Function(AppLocalizations l10n);
 
 const _signedOutRoutes = {'/welcome', '/login', '/code'};
 
@@ -115,7 +112,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          _tab('/coach', (l10n) => l10n.tabCoach),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/coach',
+                builder: (context, state) =>
+                    const CoachScreen(key: ValueKey('/coach')),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -193,15 +198,3 @@ GoRoute _modal(GlobalKey<NavigatorState> rootKey, String path, Widget child) =>
         child: child,
       ),
     );
-
-StatefulShellBranch _tab(String path, _Title title) => StatefulShellBranch(
-  routes: [
-    GoRoute(path: path, builder: (context, state) => _screen(path, title)),
-  ],
-);
-
-Widget _screen(String path, _Title title) => Builder(
-  key: ValueKey(path),
-  builder: (context) =>
-      PlaceholderScreen(title: title(AppLocalizations.of(context))),
-);
