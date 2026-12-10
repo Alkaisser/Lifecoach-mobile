@@ -211,7 +211,7 @@ class ApiClient {
     );
   }
 
-  /// [audio] is an m4a of at most 60 s and 2 MB.
+  /// [audio] is an non-fragmented m4a of at most 60 s and 1 MB.
   Future<Transcript> transcribe(Uint8List audio) async {
     return Transcript.fromJson(
       await _send(

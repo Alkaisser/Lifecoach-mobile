@@ -6,6 +6,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
+import '../voice/voice_input.dart';
 import 'draft_card.dart';
 import 'record_draft.dart';
 
@@ -23,6 +24,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
   final _drafts = <RecordDraft>[];
   Interpretation? _interpretation;
   bool _manual = false;
+
+  /// Set while the phrase comes from the microphone.
+  String? _sttEngine;
+
+  /// The one of the phrase the drafts were proposed from.
+  String? _draftsEngine;
 
   @override
   void dispose() {
@@ -46,13 +53,23 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
       ..addAll(drafts);
   }
 
+  void _heard(String text, String sttEngine) {
+    setState(() {
+      _phrase.text = text;
+      _sttEngine = sttEngine;
+    });
+    _interpret();
+  }
+
   Future<void> _interpret() => run(() async {
+    final sttEngine = _sttEngine;
     final result = await ref
         .read(apiClientProvider)
         .interpret(_phrase.text.trim());
     if (!mounted) return;
     setState(() {
       _manual = false;
+      _draftsEngine = sttEngine;
       _interpretation = result;
       _replaceDrafts(result.events.map(RecordDraft.proposed));
     });
@@ -70,8 +87,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
     for (final draft in [..._drafts]) {
       await api.createRecord(
         draft.toRecord(
-          source: _manual ? 'manual' : 'text',
+          source: _manual
+              ? 'manual'
+              : (_draftsEngine == null ? 'text' : 'voice'),
           provenance: _manual ? 'declared' : 'inferred_confirmed',
+          sttEngine: _manual ? null : _draftsEngine,
         ),
       );
       if (!mounted) return;
@@ -103,8 +123,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
               maxLines: 4,
               maxLength: 2000,
               decoration: InputDecoration(hintText: l10n.recordHint),
-              onChanged: (_) => setState(() {}),
+              onChanged: (text) => setState(() {
+                if (text.isEmpty) _sttEngine = null;
+              }),
             ),
+            VoiceInput(onTranscript: _heard),
             FilledButton(
               onPressed: busy || _phrase.text.trim().isEmpty
                   ? null
