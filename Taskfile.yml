@@ -1,0 +1,29 @@
+# Requiere go-task v3 (https://taskfile.dev) y Flutter 3.50.2 en el PATH.
+version: '3'
+
+tasks:
+  deps:
+    desc: Descarga las dependencias y genera las localizaciones
+    cmds:
+      - flutter pub get
+
+  lint:
+    desc: Comprueba el formato
+    deps: [deps]
+    cmds:
+      - dart format --output=none --set-exit-if-changed lib test
+
+  typecheck:
+    desc: Análisis estático y lints
+    cmds:
+      - flutter analyze
+
+  test:
+    desc: Tests unitarios y de widgets
+    cmds:
+      - flutter test
+
+  build:
+    desc: Build web de release (Android e iOS se compilan en Codemagic)
+    cmds:
+      - flutter build web

@@ -1,0 +1,31 @@
+# Builds sin firma de tienda: el APK usa la clave de debug y el iOS no se firma.
+definitions:
+  environment: &environment
+    flutter: 3.50.2
+  checks: &checks
+    name: Dependencias, análisis y tests
+    script: |
+      set -e
+      flutter pub get --enforce-lockfile
+      flutter analyze
+      flutter test
+
+workflows:
+  android:
+    name: Android
+    environment: *environment
+    scripts:
+      - *checks
+      - flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+
+  ios:
+    name: iOS
+    instance_type: mac_mini_m2
+    environment: *environment
+    scripts:
+      - *checks
+      - flutter build ios --release --no-codesign
+    artifacts:
+      - build/ios/iphoneos/Runner.app
