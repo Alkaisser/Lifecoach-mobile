@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifecoach/app/app.dart';
 import 'package:lifecoach/app/theme.dart';
@@ -20,6 +21,10 @@ void useSystemLocale(WidgetTester tester, Locale locale) {
 }
 
 void main() {
+  setUp(
+    () => FlutterSecureStorage.setMockInitialValues({'session_token': 't'}),
+  );
+
   group('navigation', () {
     testWidgets('starts on /home and switches between the four tabs', (
       tester,

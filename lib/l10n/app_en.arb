@@ -6,5 +6,51 @@
   "tabCoach": "Coach",
   "tabProfile": "Profile",
   "record": "Record",
-  "comingSoon": "Coming soon"
+  "comingSoon": "Coming soon",
+  "welcomeTagline": "Your life, one step at a time.",
+  "tryWithoutAccount": "Try without an account",
+  "signInWithEmail": "Sign in with email",
+  "signIn": "Sign in",
+  "email": "Email",
+  "acceptTerms": "I accept the terms of use",
+  "acceptPrivacy": "I accept the privacy policy",
+  "acceptNews": "Send me news (optional)",
+  "sendCode": "Send code",
+  "codeTitle": "Check your email",
+  "codeSentTo": "Enter the code we sent to {email}",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "code": "Code",
+  "verify": "Verify",
+  "resendCode": "Resend code",
+  "resendCodeIn": "Resend code in {seconds} s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "signOut": "Sign out",
+  "guestSignOutWarning": "Without an account you cannot get your data back after signing out.",
+  "guestSignOutConfirm": "Sign out and lose my data",
+  "cancel": "Cancel",
+  "errorInvalidEmail": "Enter a valid email.",
+  "errorConsentsRequired": "You need to accept the terms and the privacy policy.",
+  "errorInvalidCode": "That code is not valid or has expired.",
+  "errorTooManyAttempts": "Too many attempts. Ask for a new code.",
+  "errorInvalidToken": "Your session has ended. Sign in again.",
+  "errorGuestExpired": "Your trial without an account has ended. Save your progress to continue.",
+  "errorNotGuest": "Your progress is already saved.",
+  "errorEmailInUse": "That email already has an account.",
+  "errorRateLimited": "Too many attempts. Wait a moment.",
+  "errorResendTooSoon": "Wait before asking for another code.",
+  "errorEmailUnavailable": "We could not send the email. Try again later.",
+  "errorNetwork": "No connection. Check your internet.",
+  "errorUnknown": "Something went wrong. Try again."
 }
