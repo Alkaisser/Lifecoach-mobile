@@ -316,5 +316,9 @@
   "coachAutonomy": "Autonomy",
   "coachTolerance": "Tolerance",
   "priorityAreas": "Priority areas",
-  "noPriority": "None"
+  "noPriority": "None",
+  "notifications": "Notifications",
+  "noNotifications": "No notifications yet.",
+  "markAllRead": "Mark all as read",
+  "unread": "Unread"
 }

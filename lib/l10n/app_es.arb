@@ -201,5 +201,9 @@
   "coachAutonomy": "Autonomía",
   "coachTolerance": "Tolerancia",
   "priorityAreas": "Áreas prioritarias",
-  "noPriority": "Ninguna"
+  "noPriority": "Ninguna",
+  "notifications": "Notificaciones",
+  "noNotifications": "Todavía no hay notificaciones.",
+  "markAllRead": "Marcar todas como leídas",
+  "unread": "Sin leer"
 }

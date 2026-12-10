@@ -9,6 +9,8 @@ import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
 import '../coach/why/why_link.dart';
+import '../notifications/notifications.dart';
+import '../notifications/notifications_button.dart';
 import 'home.dart';
 
 /// One observation, one nudge and how each followed area goes, in words.
@@ -24,8 +26,15 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Loading Home can create a nudge or an insight, and their notification.
+    ref.listen(homeProvider, (_, home) {
+      if (home is AsyncData) ref.invalidate(notificationsProvider);
+    });
     return Scaffold(
-      appBar: AppBar(title: Text(_greeting(l10n))),
+      appBar: AppBar(
+        title: Text(_greeting(l10n)),
+        actions: const [NotificationsButton()],
+      ),
       body: AsyncView(
         value: ref.watch(homeProvider),
         onRetry: () => ref.invalidate(homeProvider),

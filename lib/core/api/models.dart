@@ -637,10 +637,14 @@ class AppNotification {
     : id = json['id']! as String,
       kind = json['kind']! as String,
       text = json['text']! as String,
+      refId = json['ref_id']! as String,
       read = json['read']! as bool;
 
   final String id;
   final String kind;
   final String text;
+
+  /// The nudge or insight it is about.
+  final String refId;
   final bool read;
 }

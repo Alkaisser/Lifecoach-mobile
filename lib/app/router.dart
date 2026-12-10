@@ -17,6 +17,7 @@ import '../features/goals/goals_screen.dart';
 import '../features/goals/new_goal_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/metrics/metrics_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/onboarding/choose_areas_screen.dart';
 import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
@@ -186,6 +187,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             insightId: state.pathParameters['insightId']!,
           ),
         ),
+      ),
+      _modal(
+        rootKey,
+        '/notifications',
+        const NotificationsScreen(key: ValueKey('/notifications')),
       ),
       _modal(rootKey, '/goals', const GoalsScreen(key: ValueKey('/goals'))),
       _modal(
