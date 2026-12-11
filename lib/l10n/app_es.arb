@@ -1,4 +1,6 @@
 {
+  "guestLinkWarning": "Si pasas 30 días sin abrir la app, perderás tus datos. Vincula tu correo para conservarlos.",
+  "guestLinkAction": "Vincular mi correo",
   "unitTimes": "{count, plural, =1{vez} other{veces}}",
   "@@locale": "es",
   "appTitle": "LifeCoach",

@@ -1,4 +1,6 @@
 {
+  "guestLinkWarning": "If you go 30 days without opening the app, you will lose your data. Link your email to keep it.",
+  "guestLinkAction": "Link my email",
   "unitTimes": "{count, plural, =1{time} other{times}}",
   "@unitTimes": {"placeholders": {"count": {"type": "num"}}},
   "@@locale": "en",
