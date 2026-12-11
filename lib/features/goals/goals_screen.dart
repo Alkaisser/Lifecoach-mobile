@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 import '../metrics/metrics.dart';
 import 'goals.dart';
 
@@ -58,12 +59,16 @@ class _GoalTile extends StatelessWidget {
       final target = number.format(progress.target);
       final current = progress.current;
       return current == null
-          ? l10n.goalNoData(name, target, progress.unit)
+          ? l10n.goalNoData(
+              name,
+              target,
+              unitLabel(l10n, progress.unit, progress.target),
+            )
           : l10n.goalProgress(
               name,
               number.format(current),
               target,
-              progress.unit,
+              unitLabel(l10n, progress.unit, progress.target),
             );
     }
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 
 /// A saved record in a list; tapping it opens its correction.
 class RecordRow extends StatelessWidget {
@@ -32,7 +33,7 @@ class RecordRow extends StatelessWidget {
             Text(
               record.value == null
                   ? l10n.unknownValue
-                  : '${number.format(record.value)} ${record.unit ?? ''}'
+                  : '${number.format(record.value)} ${unitLabel(l10n, record.unit, record.value)}'
                         .trim(),
             ),
           ],

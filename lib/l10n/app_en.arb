@@ -1,4 +1,6 @@
 {
+  "unitTimes": "{count, plural, =1{time} other{times}}",
+  "@unitTimes": {"placeholders": {"count": {"type": "num"}}},
   "@@locale": "en",
   "appTitle": "LifeCoach",
   "tabHome": "Home",

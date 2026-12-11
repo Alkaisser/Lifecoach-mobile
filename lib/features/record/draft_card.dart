@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 import 'record_draft.dart';
 
 /// Edits area, amount, unit and moment of a [RecordDraft].
@@ -112,7 +113,10 @@ class DraftCard extends StatelessWidget {
                   hint: Text(l10n.unit),
                   items: [
                     for (final unit in units)
-                      DropdownMenuItem(value: unit, child: Text(unit)),
+                      DropdownMenuItem(
+                        value: unit,
+                        child: Text(unitLabel(l10n, unit)),
+                      ),
                   ],
                   onChanged: (unit) {
                     draft.unit = unit;

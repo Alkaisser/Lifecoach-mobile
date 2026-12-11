@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
 import 'draft_card.dart';
@@ -112,7 +113,7 @@ class _CorrectionFormState extends ConsumerState<_CorrectionForm>
             for (final version in previous)
               Text(
                 '${version.version}. ${version.localDate ?? l10n.unknownWhen}: '
-                '${version.value == null ? l10n.unknownValue : '${number.format(version.value)} ${version.unit}'}',
+                '${version.value == null ? l10n.unknownValue : '${number.format(version.value)} ${unitLabel(l10n, version.unit, version.value)}'}',
               ),
           ],
         ],
