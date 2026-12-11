@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 import '../profile/settings.dart';
 import '../record/record_row.dart';
 import 'areas.dart';
@@ -142,7 +143,7 @@ class _MetricSummary extends StatelessWidget {
                 ? l10n.noDataThisWeek
                 : l10n.weekTotal(
                     NumberFormat.decimalPattern(l10n.localeName).format(total),
-                    metric.unit,
+                    unitLabel(l10n, metric.unit, total),
                   ),
           ),
           if (days.isNotEmpty)

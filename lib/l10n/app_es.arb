@@ -1,4 +1,5 @@
 {
+  "unitTimes": "{count, plural, =1{vez} other{veces}}",
   "@@locale": "es",
   "appTitle": "LifeCoach",
   "tabHome": "Inicio",

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/async_view.dart';
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/unit_label.dart';
 import '../record/record_row.dart';
 
 final _detailProvider = FutureProvider.autoDispose.family<MetricDetail, String>(
@@ -50,7 +51,7 @@ class _MetricSheet extends ConsumerWidget {
             Text(metric.name, style: Theme.of(context).textTheme.titleLarge),
             heading(l10n.metricDefinition),
             Text(metric.description),
-            Text(l10n.metricUnit(metric.unit)),
+            Text(l10n.metricUnit(unitLabel(l10n, metric.unit))),
             heading(l10n.metricConfiguration),
             Text(metric.active ? l10n.metricActive : l10n.metricInactive),
             for (final MapEntry(:key, :value) in metric.config.entries)

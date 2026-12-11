@@ -6,6 +6,7 @@ import '../../../app/async_view.dart';
 import '../../../app/theme.dart';
 import '../../../core/api/api.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/unit_label.dart';
 
 final _explanationProvider = FutureProvider.autoDispose
     .family<Explanation, String>(
@@ -46,7 +47,7 @@ class _Steps extends StatelessWidget {
     final number = NumberFormat.decimalPattern(l10n.localeName);
     String amount(double? value, String? unit) => value == null
         ? l10n.unknownValue
-        : '${number.format(value)} ${unit ?? ''}'.trim();
+        : '${number.format(value)} ${unitLabel(l10n, unit, value)}'.trim();
     final records = explanation.records;
     final steps = <(String, List<Widget>)>[
       (
