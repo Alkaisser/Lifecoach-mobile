@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Families are registered in pubspec.yaml once the files exist
-// (see assets/fonts/README.md). Until then the fallbacks apply.
+// Families are registered in pubspec.yaml (see assets/fonts/README.md).
 const _uiFont = 'Instrument Sans';
 const _uiFallback = ['Roboto', 'sans-serif'];
 const _voiceFont = 'Newsreader';
