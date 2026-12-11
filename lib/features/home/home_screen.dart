@@ -8,6 +8,7 @@ import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
+import '../auth/guest_link_card.dart';
 import '../coach/why/why_link.dart';
 import '../notifications/notifications.dart';
 import '../notifications/notifications_button.dart';
@@ -42,28 +43,31 @@ class HomeScreen extends ConsumerWidget {
           onRefresh: () => ref.refresh(homeProvider.future),
           child: ListView(
             padding: const EdgeInsets.all(16),
-            children: home.empty
-                ? [
-                    Text(l10n.homeEmpty),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => context.push('/record'),
-                      child: Text(l10n.addFirstRecord),
-                    ),
-                  ]
-                : [
-                    if (home.observation case final observation?)
-                      _ObservationCard(observation),
-                    if (home.nudge case final nudge?)
-                      _NudgeCard(nudge, key: ValueKey(nudge.id)),
-                    for (final area in home.areas)
-                      ListTile(
-                        leading: Icon(areaIcon(area.icon)),
-                        title: Text(area.name),
-                        subtitle: Text(trendLabel(l10n, area.trend)),
-                        onTap: () => context.push('/area/${area.areaId}'),
+            children: [
+              const GuestLinkCard(),
+              ...home.empty
+                  ? [
+                      Text(l10n.homeEmpty),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => context.push('/record'),
+                        child: Text(l10n.addFirstRecord),
                       ),
-                  ],
+                    ]
+                  : [
+                      if (home.observation case final observation?)
+                        _ObservationCard(observation),
+                      if (home.nudge case final nudge?)
+                        _NudgeCard(nudge, key: ValueKey(nudge.id)),
+                      for (final area in home.areas)
+                        ListTile(
+                          leading: Icon(areaIcon(area.icon)),
+                          title: Text(area.name),
+                          subtitle: Text(trendLabel(l10n, area.trend)),
+                          onTap: () => context.push('/area/${area.areaId}'),
+                        ),
+                    ],
+            ],
           ),
         ),
       ),

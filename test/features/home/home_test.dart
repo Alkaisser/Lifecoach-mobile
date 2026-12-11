@@ -76,6 +76,32 @@ void main() {
     expect(screen('/record'), findsOneWidget);
   });
 
+  testWidgets('a guest is asked to link an account, even when empty', (
+    tester,
+  ) async {
+    api.replies['/home'] = (200, {'empty': true, 'areas': <Object?>[]});
+    await pumpApp(
+      tester,
+      api,
+      stored: {
+        'session_token': 't',
+        'guest_expires_at': DateTime.now()
+            .add(const Duration(days: 10))
+            .toIso8601String(),
+      },
+    );
+
+    expect(find.textContaining('30 days without opening'), findsOneWidget);
+    await tapText(tester, 'Link my email');
+    expect(screen('/save-progress'), findsOneWidget);
+  });
+
+  testWidgets('with an account nothing asks to link it', (tester) async {
+    await open(tester);
+
+    expect(find.text('Link my email'), findsNothing);
+  });
+
   testWidgets('a nudge can be marked as done (AC-12)', (tester) async {
     api.replies['/nudges/n1/done'] = (
       200,
