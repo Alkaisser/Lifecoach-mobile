@@ -7,7 +7,18 @@ import '../../core/api/api.dart';
 import 'capture.dart';
 
 final deviceSttProvider = Provider<Capture<String> Function()>(
-  (ref) => DeviceStt.new,
+  (ref) =>
+      () => DeviceStt(ref.read(apiClientProvider).languageCode),
+);
+
+/// The recognizer locale for [language], keeping the variant of the phone.
+String speechLocale(
+  String language,
+  Iterable<String> available,
+  String? system,
+) => [?system, ...available].firstWhere(
+  (id) => id.split(RegExp('[-_]')).first == language,
+  orElse: () => language,
 );
 
 /// Whether the phone transcribes instead of the API.
@@ -27,6 +38,10 @@ class UseDeviceStt extends AsyncNotifier<bool> {
 
 /// The speech recognition of the phone. [levels] closes when it stops by itself.
 class DeviceStt implements Capture<String> {
+  DeviceStt(this._language);
+
+  /// The language of the app; without it the phone uses its own.
+  final String? _language;
   final _speech = SpeechToText();
   final _levels = StreamController<double>.broadcast();
   final _done = Completer<void>();
@@ -41,6 +56,7 @@ class DeviceStt implements Capture<String> {
         if (status == SpeechToText.doneStatus) _finished();
       };
       _speech.errorListener = (_) => _finished();
+      final locale = await _locale();
       await _speech.listen(
         onResult: (result) {
           _words = result.recognizedWords;
@@ -54,12 +70,25 @@ class DeviceStt implements Capture<String> {
         },
         listenOptions: SpeechListenOptions(
           listenFor: const Duration(seconds: 59),
+          localeId: locale,
         ),
       );
       return true;
     } on Exception {
       return false;
     }
+  }
+
+  Future<String?> _locale() async {
+    final language = _language;
+    if (language == null) return null;
+    final available = await _speech.locales();
+    final system = await _speech.systemLocale();
+    return speechLocale(
+      language,
+      available.map((locale) => locale.localeId),
+      system?.localeId,
+    );
   }
 
   void _finished() {
