@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/auth/session.dart';
 import '../features/profile/settings.dart';
 import '../l10n/app_localizations.dart';
+import 'outbox_sync.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -24,7 +25,7 @@ class LifeCoachApp extends ConsumerWidget {
       themeMode: ThemeMode.values.byName(settings?.theme ?? 'system'),
       locale: settings == null ? null : Locale(settings.language),
       builder: (context, child) =>
-          _scaled(context, settings?.textScale ?? 1, child!),
+          OutboxSync(child: _scaled(context, settings?.textScale ?? 1, child!)),
       // The generated AppLocalizations.localizationsDelegates points at the
       // Material localizations of the Flutter SDK, not the material_ui ones.
       localizationsDelegates: const [

@@ -364,5 +364,6 @@
   "@privacyDeletePending": {"placeholders": {"date": {"type": "String"}}},
   "privacyCancelButton": "Cancel the deletion",
   "privacyKeep": "Keep it",
-  "privacyConfirm": "Delete"
+  "privacyConfirm": "Delete",
+  "savedOffline": "Saved on this device. It will be sent when there is a network."
 }

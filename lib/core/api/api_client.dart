@@ -257,11 +257,15 @@ class ApiClient {
     );
   }
 
-  Future<Record> createRecord(NewRecord record) async {
-    return Record.fromJson(
-      await _post('/records', await _recordBody(record), true),
-    );
-  }
+  Future<Record> createRecord(NewRecord record) async =>
+      sendRecord(await prepareRecord(record));
+
+  /// The body of a creation, with the time zone of now: what an offline save keeps for later.
+  Future<Json> prepareRecord(NewRecord record) => _recordBody(record);
+
+  /// Sends a body from [prepareRecord]. The same `client_record_id` never creates two records.
+  Future<Record> sendRecord(Json body) async =>
+      Record.fromJson(await _post('/records', body, true));
 
   Future<RecordHistory> getRecord(String id) async {
     return RecordHistory.fromJson(await _get('/records/$id'));

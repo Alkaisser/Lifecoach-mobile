@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api.dart';
+import '../../core/outbox.dart';
 import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
@@ -85,8 +86,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
   /// Saved records leave the list, so a retry only sends the others.
   Future<void> _save() => run(() async {
     final api = ref.read(apiClientProvider);
+    final outbox = ref.read(outboxProvider);
+    var offline = false;
     for (final draft in [..._drafts]) {
-      await api.createRecord(
+      final body = await api.prepareRecord(
         draft.toRecord(
           source: _manual
               ? 'manual'
@@ -95,13 +98,22 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
           sttEngine: _manual ? null : _draftsEngine,
         ),
       );
+      try {
+        await api.sendRecord(body);
+      } on ApiException catch (error) {
+        // Without a network the record waits on the device and is sent later (AC-27).
+        if (error.code != 'network') rethrow;
+        await outbox.add(body);
+        offline = true;
+      }
       if (!mounted) return;
       setState(() => _drafts.remove(draft));
       refreshProgress(ref);
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saved)));
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(offline ? l10n.savedOffline : l10n.saved)),
+    );
     context.pop();
   });
 

@@ -49,6 +49,9 @@ class FakeApi {
   /// Every call fails as without a network.
   bool offline = false;
 
+  /// Calls to these paths fail as without a network; the rest work.
+  final unreachable = <String>{};
+
   /// Answers wait for it, to look at the app in the meantime.
   Future<void>? hold;
 
@@ -66,7 +69,9 @@ class FakeApi {
   static String _path(http.Request r) => r.url.path.replaceFirst('/api/v1', '');
 
   Future<http.Response> handle(http.Request request) async {
-    if (offline) throw http.ClientException('offline');
+    if (offline || unreachable.contains(_path(request))) {
+      throw http.ClientException('offline');
+    }
     requests.add(request);
     await hold;
     final path = _path(request);

@@ -248,5 +248,6 @@
   "@privacyDeletePending": {"placeholders": {"date": {"type": "String"}}},
   "privacyCancelButton": "Cancelar la eliminación",
   "privacyKeep": "Conservar",
-  "privacyConfirm": "Eliminar"
+  "privacyConfirm": "Eliminar",
+  "savedOffline": "Guardado en este dispositivo. Se enviará cuando haya red."
 }

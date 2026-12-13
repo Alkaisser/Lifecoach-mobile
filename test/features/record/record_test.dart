@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:lifecoach/core/outbox.dart';
+
 import '../auth/fake_api.dart';
 
 Map<String, Object?> event(
@@ -64,7 +66,12 @@ FakeApi recordApi() {
 }
 
 Future<void> openRecord(WidgetTester tester, FakeApi api) async {
-  await pumpApp(tester, api, stored: {'session_token': 't'});
+  await pumpApp(
+    tester,
+    api,
+    stored: {'session_token': 't'},
+    overrides: [outboxProvider.overrideWithValue(Outbox())],
+  );
   await tester.tap(find.byIcon(Icons.add_circle));
   await tester.pumpAndSettle();
 }
@@ -159,6 +166,30 @@ void main() {
 
     final [first, second] = savedBodies(api);
     expect(second['client_record_id'], first['client_record_id']);
+  });
+
+  testWidgets('a record saved without a network is sent later (AC-27)', (
+    tester,
+  ) async {
+    api.replies['/records/interpret'] = proposal([event('studies', value: 2)]);
+    await openRecord(tester, api);
+    await interpret(tester, 'studied');
+    api.unreachable.add('/records');
+    await tapText(tester, 'Save');
+
+    expect(find.textContaining('sent when there is a network'), findsOneWidget);
+    expect(savedBodies(api), isEmpty);
+
+    api.unreachable.clear();
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+
+    final [sent] = savedBodies(api);
+    expect(sent['area_id'], 'studies');
+    expect(sent['client_record_id'], isNotNull);
+    // Once sent it is not sent again.
+    await tester.pump(const Duration(seconds: 31));
+    expect(savedBodies(api), hasLength(1));
   });
 
   testWidgets('a record can be entered by hand', (tester) async {
