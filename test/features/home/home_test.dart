@@ -67,6 +67,46 @@ void main() {
     expect(home.url.query, 'tz=America%2FLima');
   });
 
+  testWidgets('shows the pet and why it looks that way (AC-36, AC-37)', (
+    tester,
+  ) async {
+    api.replies['/pet'] = (
+      200,
+      {
+        'mood': 'content',
+        'energy': 'good',
+        'effects': [
+          {
+            'area_slug': 'sleep',
+            'area_name': 'Sleep',
+            'signal': 'up',
+            'effect': 'glow',
+          },
+          {
+            'area_slug': 'studies',
+            'area_name': 'Studies',
+            'signal': 'no_data',
+            'effect': 'waiting',
+          },
+        ],
+      },
+    );
+    await open(tester);
+
+    expect(find.text('Your pet is content'), findsOneWidget);
+    await tapText(tester, 'Why does it look like this?');
+    expect(find.text('Going up · gives it a glow'), findsOneWidget);
+    expect(find.textContaining('waiting for data'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+  });
+
+  testWidgets('Home works when the pet cannot be loaded', (tester) async {
+    await open(tester);
+
+    expect(find.textContaining('Your pet'), findsNothing);
+    expect(find.text('Walk for a while'), findsOneWidget);
+  });
+
   testWidgets('without records it invites to add one (AC-11)', (tester) async {
     api.replies['/home'] = (200, {'empty': true, 'areas': <Object?>[]});
     await open(tester);

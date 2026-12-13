@@ -275,6 +275,39 @@ class AreaTrend {
   final int daysWithData;
 }
 
+/// The pet, computed by the backend from the trends of the areas (AC-36).
+class Pet {
+  Pet.fromJson(Json json)
+    : mood = json['mood']! as String,
+      energy = json['energy']! as String,
+      effects = (json['effects']! as List<Object?>)
+          .map((e) => PetEffect.fromJson(e! as Json))
+          .toList();
+
+  /// `happy`, `content`, `calm` or `sleepy`.
+  final String mood;
+
+  /// `high`, `good`, `calm` or `low`. The pet never dies: `low` is just tired.
+  final String energy;
+  final List<PetEffect> effects;
+}
+
+/// One reason why the pet looks the way it does (AC-37).
+class PetEffect {
+  PetEffect.fromJson(Json json)
+    : areaName = json['area_name']! as String,
+      signal = json['signal']! as String,
+      effect = json['effect']! as String;
+
+  final String areaName;
+
+  /// The trend of the area: `up`, `stable`, `down`, `not_enough_data` or `no_data`.
+  final String signal;
+
+  /// `glow`, `steady`, `rest` or `waiting`.
+  final String effect;
+}
+
 enum GoalKind {
   oneOff('one_off'),
   recurring('recurring');

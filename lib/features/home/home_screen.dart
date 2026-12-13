@@ -12,6 +12,7 @@ import '../auth/guest_link_card.dart';
 import '../coach/why/why_link.dart';
 import '../notifications/notifications.dart';
 import '../notifications/notifications_button.dart';
+import '../pet/pet_card.dart';
 import 'home.dart';
 
 /// One observation, one nudge and how each followed area goes, in words.
@@ -45,6 +46,7 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               const GuestLinkCard(),
+              const PetCard(),
               ...home.empty
                   ? [
                       Text(l10n.homeEmpty),

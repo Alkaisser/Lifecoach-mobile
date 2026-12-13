@@ -208,5 +208,21 @@
   "notifications": "Notificaciones",
   "noNotifications": "Todavía no hay notificaciones.",
   "markAllRead": "Marcar todas como leídas",
-  "unread": "Sin leer"
+  "unread": "Sin leer",
+  "petMoodHappy": "Tu mascota está feliz",
+  "petMoodContent": "Tu mascota está contenta",
+  "petMoodCalm": "Tu mascota está tranquila",
+  "petMoodSleepy": "Tu mascota tiene sueño",
+  "petEnergyHigh": "Con mucha energía",
+  "petEnergyGood": "Con buena energía",
+  "petEnergyCalm": "Con energía tranquila",
+  "petEnergyLow": "Descansando hoy",
+  "petWhyLink": "¿Por qué se ve así?",
+  "petWhyTitle": "¿Por qué se ve así?",
+  "petWhyIntro": "Cada una de tus áreas principales aporta algo. Que falten datos nunca quita nada.",
+  "petWhyEmpty": "Sigue un área para ver aquí su efecto.",
+  "petEffectGlow": "le da brillo",
+  "petEffectSteady": "la mantiene estable",
+  "petEffectRest": "la deja descansar",
+  "petEffectWaiting": "esperando datos"
 }

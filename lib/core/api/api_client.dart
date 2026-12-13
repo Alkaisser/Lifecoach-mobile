@@ -154,6 +154,12 @@ class ApiClient {
     return _list(json['areas'], AreaTrend.fromJson);
   }
 
+  Future<Pet> pet() async {
+    return Pet.fromJson(
+      await _send('GET', '/pet', query: await _today(), authenticated: true),
+    );
+  }
+
   Future<List<Goal>> listGoals() async {
     final json = await _get('/goals', await _today());
     return _list(json['goals'], Goal.fromJson);
