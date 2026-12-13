@@ -18,12 +18,20 @@ enum _Step { idle, listening, transcribing }
 /// The microphone: listens, transcribes and hands the text over. A failed
 /// transcription can be retried without speaking again.
 class VoiceInput extends ConsumerStatefulWidget {
-  const VoiceInput({required this.onTranscript, this.orb, super.key});
+  const VoiceInput({
+    required this.onTranscript,
+    this.orb,
+    this.showDeviceToggle = true,
+    super.key,
+  });
 
   final void Function(String text, String sttEngine) onTranscript;
 
   /// What shows how loud the user is, instead of the small circle.
   final Widget Function(double level)? orb;
+
+  /// Screens that keep the choice in a menu hide the switch.
+  final bool showDeviceToggle;
 
   @override
   ConsumerState<VoiceInput> createState() => _VoiceInputState();
@@ -184,11 +192,12 @@ class _VoiceInputState extends ConsumerState<VoiceInput> {
             icon: const Icon(Icons.mic),
             label: Text(l10n.speak),
           ),
-          SwitchListTile(
-            title: Text(l10n.useDeviceStt),
-            value: ref.watch(useDeviceSttProvider).value ?? false,
-            onChanged: ref.read(useDeviceSttProvider.notifier).set,
-          ),
+          if (widget.showDeviceToggle)
+            SwitchListTile(
+              title: Text(l10n.useDeviceStt),
+              value: ref.watch(useDeviceSttProvider).value ?? false,
+              onChanged: ref.read(useDeviceSttProvider.notifier).set,
+            ),
         ],
       ],
     );

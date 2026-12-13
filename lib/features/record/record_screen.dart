@@ -8,7 +8,8 @@ import '../../l10n/app_localizations.dart';
 import '../areas/areas.dart';
 import '../auth/api_action.dart';
 import '../voice/voice_input.dart';
-import 'draft_card.dart';
+import '../voice/device_stt.dart';
+import 'draft_row.dart';
 import 'progress_refresh.dart';
 import 'record_draft.dart';
 
@@ -26,6 +27,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
   final _drafts = <RecordDraft>[];
   Interpretation? _interpretation;
   bool _manual = false;
+
+  /// The row open for editing; only one at a time.
+  RecordDraft? _open;
 
   /// Set while the phrase comes from the microphone.
   String? _sttEngine;
@@ -50,6 +54,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
         draft.dispose();
       }
     });
+    _open = null;
     _drafts
       ..clear()
       ..addAll(drafts);
@@ -74,6 +79,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
       _draftsEngine = sttEngine;
       _interpretation = result;
       _replaceDrafts(result.events.map(RecordDraft.proposed));
+      // Rows open only when they need the user: no area to summarise yet.
+      _open = _drafts.where((draft) => !draft.isValid).firstOrNull;
     });
   });
 
@@ -81,6 +88,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
     _manual = true;
     _interpretation = null;
     _replaceDrafts([RecordDraft(start: DateTime.now())]);
+    _open = _drafts.first;
   });
 
   /// Saved records leave the list, so a retry only sends the others.
@@ -123,7 +131,28 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
     final areas = ref.watch(areasProvider).value ?? const <Area>[];
     final question = _interpretation?.question;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.record)),
+      appBar: AppBar(
+        title: Text(l10n.record),
+        actions: [
+          PopupMenuButton<void>(
+            tooltip: l10n.moreOptions,
+            itemBuilder: (context) => [
+              CheckedPopupMenuItem<void>(
+                checked: ref.read(useDeviceSttProvider).value ?? false,
+                onTap: () => ref
+                    .read(useDeviceSttProvider.notifier)
+                    .set(!(ref.read(useDeviceSttProvider).value ?? false)),
+                child: Text(l10n.useDeviceStt),
+              ),
+              PopupMenuItem<void>(
+                enabled: !busy,
+                onTap: _enterByHand,
+                child: Text(l10n.enterByHand),
+              ),
+            ],
+          ),
+        ],
+      ),
       // Not a lazy list: every draft stays mounted while scrolling.
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -141,37 +170,41 @@ class _RecordScreenState extends ConsumerState<RecordScreen> with ApiAction {
                 if (text.isEmpty) _sttEngine = null;
               }),
             ),
-            VoiceInput(onTranscript: _heard),
+            VoiceInput(onTranscript: _heard, showDeviceToggle: false),
             FilledButton(
               onPressed: busy || _phrase.text.trim().isEmpty
                   ? null
                   : _interpret,
               child: Text(l10n.review),
             ),
-            TextButton(
-              onPressed: busy ? null : _enterByHand,
-              child: Text(l10n.enterByHand),
-            ),
             if (busy) const LinearProgressIndicator(),
             if (question != null) Text(question),
             if (question == null && _interpretation?.events.isEmpty == true)
               Text(l10n.nothingToRecord),
             for (final (index, draft) in _drafts.indexed)
-              DraftCard(
+              DraftRow(
                 key: ObjectKey(draft),
                 draft: draft,
                 areas: areas,
                 index: index,
+                expanded: identical(_open, draft),
+                onToggle: () => setState(
+                  () => _open = identical(_open, draft) ? null : draft,
+                ),
                 onChanged: () => setState(() {}),
-                onRemove: () => setState(() => _drafts.remove(draft)),
+                onRemove: () => setState(() {
+                  _drafts.remove(draft);
+                  if (identical(_open, draft)) _open = null;
+                }),
               ),
             errorText(),
+            if (_drafts.isNotEmpty) const SizedBox(height: 8),
             if (_drafts.isNotEmpty)
               FilledButton(
                 onPressed: busy || !_drafts.every((draft) => draft.isValid)
                     ? null
                     : _save,
-                child: Text(l10n.save),
+                child: Text(l10n.saveActivities(_drafts.length)),
               ),
           ],
         ),

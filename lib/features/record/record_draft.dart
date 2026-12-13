@@ -42,7 +42,8 @@ class RecordDraft {
     : this(
         areaId: event.areaId,
         unit: event.unit,
-        start: event.occurredStart,
+        // An unknown moment defaults to now; the user can change it.
+        start: event.occurredStart ?? DateTime.now(),
         end: event.occurredEnd,
         originalValue: event.value,
         originalState: event.knowledgeState,

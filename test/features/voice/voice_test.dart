@@ -56,7 +56,7 @@ void main() {
     expect(find.text('I studied two hours'), findsOneWidget);
     expect(api.paths, containsAll(['/voice/transcribe', '/records/interpret']));
     expect(mic.disposed, isTrue);
-    await tapText(tester, 'Save');
+    await tapSave(tester);
 
     for (final body in savedBodies(api)) {
       expect(body, containsPair('source', 'voice'));
@@ -103,10 +103,10 @@ void main() {
       tester,
       overrides: [deviceSttProvider.overrideWithValue(() => phone)],
     );
-    await tapText(tester, "Use the phone's speech recognition");
+    await tapMenu(tester, "Use the phone's speech recognition");
     await tapText(tester, 'Speak');
     await tapText(tester, 'Stop');
-    await tapText(tester, 'Save');
+    await tapSave(tester);
 
     expect(api.paths, isNot(contains('/voice/transcribe')));
     expect(api.body('/records/interpret')['text'], 'I slept eight hours');
