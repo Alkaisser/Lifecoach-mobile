@@ -88,8 +88,8 @@ void main() {
     await tapText(tester, 'Sign in to that account');
 
     expect(screen('/home'), findsOneWidget);
-    expect(api.body('/auth/email/verify')['challenge_id'], 'challenge-1');
-    expect(api.body('/auth/email/verify')['code'], '123456');
+    expect(api.body('/auth/guest/link')['challenge_id'], 'challenge-1');
+    expect(api.body('/auth/guest/link')['code'], '123456');
     expect(await storage.read(key: 'session_token'), 'user-token');
     expect(await storage.read(key: 'guest_expires_at'), isNull);
   });

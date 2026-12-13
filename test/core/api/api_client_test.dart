@@ -248,6 +248,12 @@ void main() {
       () => api.saveWeights({'a': 5}, mode: 'from_today'),
       () => api.overallProgress(),
       () => api.exportData(),
+      () => api.linkGuest(
+        email: 'a@b.co',
+        challengeId: 'c',
+        code: '1',
+        consents: const Consents(terms: true, privacy: true),
+      ),
       () => api.deletion(),
       () => api.requestDeletion(),
       () => api.cancelDeletion(),

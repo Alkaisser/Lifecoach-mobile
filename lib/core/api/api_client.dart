@@ -90,6 +90,22 @@ class ApiClient {
     );
   }
 
+  /// Signs the guest into the existing account of the email and adds what they recorded to it
+  /// (AC-4). Returns the token of the account.
+  Future<String> linkGuest({
+    required String email,
+    required String challengeId,
+    required String code,
+    required Consents consents,
+  }) async {
+    final json = await _post(
+      '/auth/guest/link',
+      _verification(email, challengeId, code, consents),
+      true,
+    );
+    return json['token']! as String;
+  }
+
   Future<void> logout() async {
     await _post('/auth/logout', null, true);
   }

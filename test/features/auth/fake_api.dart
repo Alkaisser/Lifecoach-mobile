@@ -25,6 +25,7 @@ class FakeApi {
       },
     ),
     '/auth/email/code': (202, challenge('challenge-1')),
+    '/auth/guest/link': (200, {'token': 'user-token'}),
     '/auth/email/verify': (
       200,
       {'token': 'user-token', 'is_guest': false, 'created': true},

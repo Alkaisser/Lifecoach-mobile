@@ -57,15 +57,15 @@ class _SaveProgressScreenState extends ConsumerState<SaveProgressScreen>
   Future<void> _signInExisting(CodeRequest request, (String, String) taken) =>
       run(() async {
         final (challengeId, code) = taken;
-        final session = await ref
+        final token = await ref
             .read(apiClientProvider)
-            .verifyEmailCode(
+            .linkGuest(
               email: request.email,
               challengeId: challengeId,
               code: code,
               consents: request.consents,
             );
-        await ref.read(sessionProvider.notifier).start(session.token);
+        await ref.read(sessionProvider.notifier).start(token);
         if (mounted) context.go('/home');
       });
 

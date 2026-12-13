@@ -68,7 +68,7 @@
   "saveProgressIntro": "Add your email to keep everything you have recorded. It stays in this same account.",
   "guestExpiredIntro": "Your 14 days without an account are over. Your data is still here: save it with your email to keep it and continue.",
   "useAnotherEmail": "Use another email",
-  "existingAccountWarning": "If you sign in to it, what you recorded without an account is not moved there.",
+  "existingAccountWarning": "If you sign in to it, what you recorded without an account is added to it.",
   "signInExisting": "Sign in to that account",
   "skip": "Skip",
   "continueAction": "Continue",

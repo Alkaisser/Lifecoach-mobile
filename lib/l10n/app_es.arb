@@ -46,7 +46,7 @@
   "saveProgressIntro": "Añade tu correo para conservar todo lo que has registrado. Se queda en esta misma cuenta.",
   "guestExpiredIntro": "Tus 14 días sin cuenta terminaron. Tus datos siguen aquí: guárdalos con tu correo para conservarlos y seguir.",
   "useAnotherEmail": "Usar otro correo",
-  "existingAccountWarning": "Si entras en ella, lo que registraste sin cuenta no se pasa a esa cuenta.",
+  "existingAccountWarning": "Si entras en ella, lo que registraste sin cuenta se suma a esa cuenta.",
   "signInExisting": "Entrar en esa cuenta",
   "skip": "Omitir",
   "continueAction": "Continuar",
