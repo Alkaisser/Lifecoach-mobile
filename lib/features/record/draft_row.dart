@@ -1,21 +1,21 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/unit_label.dart';
-import '../areas/areas.dart';
 import 'draft_card.dart';
 import 'record_draft.dart';
 
-/// A proposed record as one line: area, type and amount. Tapping it opens the
-/// fields in place; only the caller decides which row is open.
+/// A proposed record as a row of the proposal: area and type, amount, and a
+/// line about when. While [editing] its fields open in place so that area,
+/// amount and time can be corrected before anything is saved.
 class DraftRow extends StatelessWidget {
   const DraftRow({
     required this.draft,
     required this.areas,
     required this.index,
-    required this.expanded,
-    required this.onToggle,
+    required this.editing,
     required this.onChanged,
     required this.onRemove,
     super.key,
@@ -24,61 +24,85 @@ class DraftRow extends StatelessWidget {
   final RecordDraft draft;
   final List<Area> areas;
   final int index;
-  final bool expanded;
-  final VoidCallback onToggle;
+  final bool editing;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
 
-  String _summary(AppLocalizations l10n, Area? area) {
-    if (area == null) return l10n.chooseArea;
+  String _title(AppLocalizations l10n, Area? area) => area == null
+      ? l10n.chooseArea
+      : '${area.name} · ${typeLabel(l10n, area.slug).toLowerCase()}';
+
+  String? _amount(AppLocalizations l10n) {
     final text = draft.value.text.trim();
-    final amount = text.isEmpty
-        ? l10n.noAmount
-        : '$text ${unitLabel(l10n, draft.unit, double.tryParse(text.replaceAll(',', '.')))}';
-    return '${area.name} · ${typeLabel(l10n, area.slug)} · $amount';
+    if (text.isEmpty) return null;
+    final number = double.tryParse(text.replaceAll(',', '.'));
+    return '$text ${unitLabel(l10n, draft.unit, number)}';
+  }
+
+  String _day(AppLocalizations l10n) {
+    final start = draft.start?.toLocal();
+    if (start == null) return l10n.unknownWhen;
+    final now = DateTime.now();
+    final today =
+        start.year == now.year &&
+        start.month == now.month &&
+        start.day == now.day;
+    return today
+        ? l10n.dayToday
+        : DateFormat.MMMd(l10n.localeName).format(start);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final mute = Theme.of(context).colorScheme.onSurfaceVariant;
     final area = areas.where((area) => area.id == draft.areaId).firstOrNull;
-    return Card(
-      margin: const EdgeInsets.only(top: 8),
-      clipBehavior: Clip.antiAlias,
+    final amount = _amount(l10n);
+    final day = _day(l10n);
+    final open = editing || !draft.isValid;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ListTile(
+          Row(
             key: ValueKey('draft-$index'),
-            onTap: onToggle,
-            dense: true,
-            leading: CircleAvatar(
-              radius: 16,
-              backgroundColor: colors.primaryContainer,
-              foregroundColor: colors.onPrimaryContainer,
-              child: Icon(
-                area == null ? Icons.help_outline : areaIcon(area.icon),
-                size: 18,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_title(l10n, area), style: text.bodyMedium),
+                    Text(
+                      amount == null
+                          ? l10n.draftHintNoAmount(day)
+                          : l10n.draftHintEditable(day),
+                      style: text.bodySmall?.copyWith(color: mute),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            title: Text(
-              _summary(l10n, area),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: IconButton(
-              tooltip: l10n.remove,
-              icon: const Icon(Icons.close),
-              onPressed: onRemove,
-            ),
+              const SizedBox(width: 12),
+              Text(
+                amount ?? l10n.noAmount,
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (open)
+                IconButton(
+                  tooltip: l10n.remove,
+                  icon: const Icon(Icons.close),
+                  onPressed: onRemove,
+                ),
+            ],
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 150),
             alignment: Alignment.topCenter,
-            child: expanded
+            child: open
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.only(top: 8),
                     child: DraftFields(
                       draft: draft,
                       areas: areas,

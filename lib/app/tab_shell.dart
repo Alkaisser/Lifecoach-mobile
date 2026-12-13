@@ -40,10 +40,7 @@ class TabShell extends StatelessWidget {
             selectedIcon: const Icon(Icons.grid_view_rounded),
             label: l10n.tabAreas,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle, size: 40),
-            label: l10n.record,
-          ),
+          NavigationDestination(icon: const _RaisedPlus(), label: l10n.record),
           NavigationDestination(
             icon: const Icon(Icons.chat_bubble_outline),
             selectedIcon: const Icon(Icons.chat_bubble),
@@ -55,6 +52,36 @@ class TabShell extends StatelessWidget {
             label: l10n.tabProfile,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The `+`: a filled circle that rises above the bar, at least 44 px wide.
+class _RaisedPlus extends StatelessWidget {
+  const _RaisedPlus();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Transform.translate(
+      offset: const Offset(0, -6),
+      child: Container(
+        key: const ValueKey('record-plus'),
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.primary,
+          boxShadow: [
+            BoxShadow(
+              color: colors.shadow.withValues(alpha: 0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Icon(Icons.add, size: 28, color: colors.onPrimary),
       ),
     );
   }

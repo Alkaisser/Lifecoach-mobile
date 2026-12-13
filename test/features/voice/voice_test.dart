@@ -41,8 +41,9 @@ void main() {
         ...overrides,
       ],
     );
-    await tester.tap(find.byIcon(Icons.add_circle));
+    await tester.tap(find.byKey(const ValueKey('record-plus')));
     await tester.pumpAndSettle();
+    await tapMode(tester, 'Voice');
   }
 
   testWidgets('what is said goes through the same review (AC-15, AC-16)', (
@@ -103,7 +104,7 @@ void main() {
       tester,
       overrides: [deviceSttProvider.overrideWithValue(() => phone)],
     );
-    await tapMenu(tester, "Use the phone's speech recognition");
+    await tapText(tester, "Use the phone's speech recognition");
     await tapText(tester, 'Speak');
     await tapText(tester, 'Stop');
     await tapSave(tester);

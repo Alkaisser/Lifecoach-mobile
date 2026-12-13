@@ -70,7 +70,7 @@ void main() {
       await tester.tap(tab('Coach'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.add_circle));
+      await tester.tap(find.byKey(const ValueKey('record-plus')));
       await tester.pumpAndSettle();
       expect(screen('/record'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);

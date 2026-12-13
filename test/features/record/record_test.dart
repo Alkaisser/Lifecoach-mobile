@@ -72,29 +72,32 @@ Future<void> openRecord(WidgetTester tester, FakeApi api) async {
     stored: {'session_token': 't'},
     overrides: [outboxProvider.overrideWithValue(Outbox())],
   );
-  await tester.tap(find.byIcon(Icons.add_circle));
+  await tester.tap(find.byKey(const ValueKey('record-plus')));
   await tester.pumpAndSettle();
 }
 
 Future<void> interpret(WidgetTester tester, String text) async {
   await tester.enterText(find.byKey(const ValueKey('phrase')), text);
   await tester.pump();
-  await tapText(tester, 'Review');
+  await tapText(tester, 'Interpret');
 }
 
 /// The one button that saves, whatever the count.
 Future<void> tapSave(WidgetTester tester) async {
-  final button = find.textContaining(RegExp(r'^Save \d+ activit'));
+  final button = find.textContaining(RegExp(r'^Save \d+ record'));
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
 }
 
-/// Taps an entry of the `⋮` menu.
-Future<void> tapMenu(WidgetTester tester, String entry) async {
-  await tester.tap(find.byTooltip('More options'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(entry));
+/// Picks one of the entry modes: Text, Voice or Manual.
+Future<void> tapMode(WidgetTester tester, String mode) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const ValueKey('modes')),
+      matching: find.text(mode),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -109,6 +112,23 @@ void main() {
 
   setUp(() => api = recordApi());
 
+  testWidgets('has the mockup layout: modes, big field, one button', (
+    tester,
+  ) async {
+    await openRecord(tester, api);
+
+    expect(find.text('Record'), findsWidgets);
+    expect(find.text('Text'), findsOneWidget);
+    expect(find.text('Voice'), findsOneWidget);
+    expect(find.text('Manual'), findsOneWidget);
+    final field = tester.getSize(find.byKey(const ValueKey('phrase')));
+    expect(field.height, greaterThanOrEqualTo(96));
+    expect(find.text('Interpret'), findsOneWidget);
+    // Nothing to choose before writing: no area, no proposal yet.
+    expect(find.byKey(const ValueKey('proposal')), findsNothing);
+    expect(find.text('Save 2 records'), findsNothing);
+  });
+
   testWidgets('proposes several records, editable before saving (AC-22)', (
     tester,
   ) async {
@@ -119,13 +139,23 @@ void main() {
       'text': 'I studied two hours and then trained one',
       'tz': 'America/Lima',
     });
-    // One compact line per record; the fields stay closed until asked for.
-    expect(find.textContaining('Studies · '), findsOneWidget);
-    expect(find.textContaining('Exercise · '), findsOneWidget);
+    // The coach says what it understood; one row per record, fields closed.
+    expect(find.text('Proposal'), findsOneWidget);
+    expect(
+      find.text('I understood 2 records. Shall I save them like this?'),
+      findsOneWidget,
+    );
+    expect(find.text('Studies · study session'), findsOneWidget);
+    expect(find.text('Exercise · workout'), findsOneWidget);
+    expect(find.text('2 h'), findsOneWidget);
+    expect(
+      find.text('Today · area, amount and time are editable'),
+      findsNWidgets(2),
+    );
     expect(find.byKey(const ValueKey('value-0')), findsNothing);
     expect(savedBodies(api), isEmpty);
 
-    await tapText(tester, 'Studies · Study session · 2 h');
+    await tapText(tester, 'Correct');
     await tester.enterText(find.byKey(const ValueKey('value-0')), '1,5');
     await tapSave(tester);
 
@@ -140,7 +170,18 @@ void main() {
     expect(studies, containsPair('source_span', 'span of studies'));
     expect(studies['client_record_id'], hasLength(36));
     expect(exercise, containsPair('value', 1));
-    expect(screen('/record'), findsNothing);
+
+    // The saved card replaces the form, and a new record starts over.
+    expect(find.text('Saved'), findsOneWidget);
+    expect(
+      find.text('Saved 2 records: Studies 1,5 h, Exercise 1 h.'),
+      findsOneWidget,
+    );
+    expect(find.text('Saved and synced with your account.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('phrase')), findsNothing);
+    await tapText(tester, 'New record');
+    expect(find.byKey(const ValueKey('phrase')), findsOneWidget);
+    expect(find.text('Saved'), findsNothing);
   });
 
   testWidgets('does not make up a quantity (AC-23)', (tester) async {
@@ -160,24 +201,26 @@ void main() {
     expect(body.keys, contains('occurred_start'), reason: 'defaults to now');
   });
 
-  testWidgets('only one row is open at a time', (tester) async {
+  testWidgets('Correct opens every record and Done closes them', (
+    tester,
+  ) async {
     await openRecord(tester, api);
     await interpret(tester, 'two things');
 
-    await tester.tap(find.byKey(const ValueKey('draft-0')));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Correct');
     expect(find.byKey(const ValueKey('value-0')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('draft-1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('value-0')), findsNothing);
     expect(find.byKey(const ValueKey('value-1')), findsOneWidget);
-    expect(find.text('Save 2 activities'), findsOneWidget);
+    expect(find.text('Save 2 records'), findsOneWidget);
+
+    await tapText(tester, 'Done');
+    expect(find.byKey(const ValueKey('value-0')), findsNothing);
+    expect(find.text('Correct'), findsOneWidget);
   });
 
   testWidgets('a removed proposal is not saved', (tester) async {
     await openRecord(tester, api);
     await interpret(tester, 'two things');
+    await tapText(tester, 'Correct');
     await tester.tap(find.byTooltip('Remove').first);
     await tester.pump();
     await tapSave(tester);
@@ -211,7 +254,10 @@ void main() {
     api.unreachable.add('/records');
     await tapSave(tester);
 
-    expect(find.textContaining('sent when there is a network'), findsOneWidget);
+    expect(
+      find.text('Saved on your phone; it syncs in the background.'),
+      findsOneWidget,
+    );
     expect(savedBodies(api), isEmpty);
 
     api.unreachable.clear();
@@ -228,7 +274,7 @@ void main() {
 
   testWidgets('a record can be entered by hand', (tester) async {
     await openRecord(tester, api);
-    await tapMenu(tester, 'Enter by hand');
+    await tapMode(tester, 'Manual');
 
     await tapSave(tester);
     expect(savedBodies(api), isEmpty, reason: 'no area chosen yet');
