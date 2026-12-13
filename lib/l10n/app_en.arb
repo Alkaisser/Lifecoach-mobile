@@ -340,5 +340,14 @@
   "petEffectGlow": "gives it a glow",
   "petEffectSteady": "keeps it steady",
   "petEffectRest": "lets it rest",
-  "petEffectWaiting": "waiting for data"
+  "petEffectWaiting": "waiting for data",
+  "weightsTitle": "How much each area counts",
+  "weightsIntro": "Move a slider to say how much an area counts in your overall view. The progress of each area does not change.",
+  "weightsWhen": "When should it start to count?",
+  "weightsFromNow": "From now on",
+  "weightsFromToday": "From the start of today",
+  "weightsRecalculate": "Recalculate from a date",
+  "weightsPickDate": "Pick a date",
+  "weightsRecalculateNote": "What you saw before is kept next to the recalculated result. Your records do not change.",
+  "weightsLink": "How much each area counts"
 }

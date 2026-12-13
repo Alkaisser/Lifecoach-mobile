@@ -224,5 +224,14 @@
   "petEffectGlow": "le da brillo",
   "petEffectSteady": "la mantiene estable",
   "petEffectRest": "la deja descansar",
-  "petEffectWaiting": "esperando datos"
+  "petEffectWaiting": "esperando datos",
+  "weightsTitle": "Cuánto cuenta cada área",
+  "weightsIntro": "Mueve un control para decir cuánto cuenta un área en tu vista general. El progreso de cada área no cambia.",
+  "weightsWhen": "¿Desde cuándo debe contar?",
+  "weightsFromNow": "Desde ahora",
+  "weightsFromToday": "Desde el inicio de hoy",
+  "weightsRecalculate": "Recalcular desde una fecha",
+  "weightsPickDate": "Elegir fecha",
+  "weightsRecalculateNote": "Lo que veías antes se conserva junto al resultado recalculado. Tus registros no cambian.",
+  "weightsLink": "Cuánto cuenta cada área"
 }

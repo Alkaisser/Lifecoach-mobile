@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/async_view.dart';
@@ -105,6 +106,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with ApiAction {
   List<Widget> _priorities(AppLocalizations l10n) {
     final areas = ref.watch(areasProvider).value ?? const <Area>[];
     return [
+      ListTile(
+        key: const ValueKey('weights-link'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.weightsLink),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/weights'),
+      ),
       _heading(l10n.priorityAreas),
       for (final area in areas.where((area) => area.active)) ...[
         const SizedBox(height: 8),

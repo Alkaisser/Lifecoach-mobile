@@ -308,6 +308,48 @@ class PetEffect {
   final String effect;
 }
 
+/// How much an area counts in the overall view (AC-34).
+class AreaWeight {
+  AreaWeight.fromJson(Json json)
+    : areaId = json['area_id']! as String,
+      name = json['name']! as String,
+      weight = json['weight']! as int,
+      share = (json['share']! as num).toDouble();
+
+  final String areaId;
+  final String name;
+
+  /// 1 to 10.
+  final int weight;
+
+  /// Its weight over the sum of all weights.
+  final double share;
+}
+
+class Weights {
+  Weights.fromJson(Json json)
+    : weights = _list(json['weights'], AreaWeight.fromJson),
+      versions = (json['versions']! as List<Object?>).length;
+
+  final List<AreaWeight> weights;
+  final int versions;
+
+  static List<T> _list<T>(Object? raw, T Function(Json) parse) =>
+      (raw! as List<Object?>).map((e) => parse(e! as Json)).toList();
+}
+
+/// One day of the weighted overall view. [value] and [original] are null without data, never zero.
+class OverallDay {
+  OverallDay.fromJson(Json json)
+    : date = json['date']! as String,
+      value = (json['value'] as num?)?.toDouble(),
+      original = (json['original'] as num?)?.toDouble();
+
+  final String date;
+  final double? value;
+  final double? original;
+}
+
 enum GoalKind {
   oneOff('one_off'),
   recurring('recurring');

@@ -160,6 +160,46 @@ class ApiClient {
     );
   }
 
+  Future<Weights> weights() async {
+    return Weights.fromJson(
+      await _send('GET', '/weights', authenticated: true),
+    );
+  }
+
+  /// [mode] is `from_now`, `from_today` or `recalculate` (with [from], a past day as YYYY-MM-DD).
+  Future<Weights> saveWeights(
+    Map<String, int> weights, {
+    required String mode,
+    String? from,
+  }) async {
+    return Weights.fromJson(
+      await _send(
+        'PUT',
+        '/weights',
+        query: await _today(),
+        body: {
+          'mode': mode,
+          'from': ?from,
+          'weights': [
+            for (final MapEntry(:key, :value) in weights.entries)
+              {'area_id': key, 'weight': value},
+          ],
+        },
+        authenticated: true,
+      ),
+    );
+  }
+
+  Future<List<OverallDay>> overallProgress({int days = 30}) async {
+    final json = await _send(
+      'GET',
+      '/progress/overall',
+      query: {...await _today(), 'days': '$days'},
+      authenticated: true,
+    );
+    return _list(json['days'], OverallDay.fromJson);
+  }
+
   Future<List<Goal>> listGoals() async {
     final json = await _get('/goals', await _today());
     return _list(json['goals'], Goal.fromJson);
