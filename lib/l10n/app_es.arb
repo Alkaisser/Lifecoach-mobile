@@ -233,5 +233,20 @@
   "weightsRecalculate": "Recalcular desde una fecha",
   "weightsPickDate": "Elegir fecha",
   "weightsRecalculateNote": "Lo que veías antes se conserva junto al resultado recalculado. Tus registros no cambian.",
-  "weightsLink": "Cuánto cuenta cada área"
+  "weightsLink": "Cuánto cuenta cada área",
+  "errorReauthRequired": "Por tu seguridad, cierra sesión y vuelve a entrar con un código antes de hacerlo.",
+  "privacyTitle": "Tus datos y privacidad",
+  "privacyExportTitle": "Exportar mis datos",
+  "privacyExportBody": "Obtén una copia de todo lo que guardamos de ti, en JSON. Se copia para que la pegues donde quieras.",
+  "privacyExportButton": "Exportar",
+  "privacyExported": "Copiado al portapapeles.",
+  "privacyDeleteTitle": "Eliminar mi cuenta",
+  "privacyDeleteBody": "Tu cuenta y todo lo que contiene se borra 30 días después de pedirlo. Hasta entonces puedes arrepentirte.",
+  "privacyDeleteButton": "Eliminar mi cuenta",
+  "privacyDeleteConfirm": "¿Borrar todo? Tendrás 30 días para cancelar.",
+  "privacyDeletePending": "Tu cuenta se eliminará el {date}.",
+  "@privacyDeletePending": {"placeholders": {"date": {"type": "String"}}},
+  "privacyCancelButton": "Cancelar la eliminación",
+  "privacyKeep": "Conservar",
+  "privacyConfirm": "Eliminar"
 }

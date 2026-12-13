@@ -338,6 +338,18 @@ class Weights {
       (raw! as List<Object?>).map((e) => parse(e! as Json)).toList();
 }
 
+/// A deletion of the account that waits for its grace period to end (AC-41).
+class Deletion {
+  Deletion.fromJson(Json json)
+    : pending = json['pending']! as bool,
+      executeAfter = json['execute_after'] == null
+          ? null
+          : DateTime.parse(json['execute_after']! as String);
+
+  final bool pending;
+  final DateTime? executeAfter;
+}
+
 /// One day of the weighted overall view. [value] and [original] are null without data, never zero.
 class OverallDay {
   OverallDay.fromJson(Json json)

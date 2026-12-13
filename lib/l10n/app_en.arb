@@ -349,5 +349,20 @@
   "weightsRecalculate": "Recalculate from a date",
   "weightsPickDate": "Pick a date",
   "weightsRecalculateNote": "What you saw before is kept next to the recalculated result. Your records do not change.",
-  "weightsLink": "How much each area counts"
+  "weightsLink": "How much each area counts",
+  "errorReauthRequired": "For your safety, sign out and sign in again with a code before doing this.",
+  "privacyTitle": "Your data and privacy",
+  "privacyExportTitle": "Export my data",
+  "privacyExportBody": "Get a copy of everything stored about you, in JSON. It is copied so you can paste it where you want.",
+  "privacyExportButton": "Export",
+  "privacyExported": "Copied to the clipboard.",
+  "privacyDeleteTitle": "Delete my account",
+  "privacyDeleteBody": "Your account and everything in it is erased 30 days after you ask. Until then you can change your mind.",
+  "privacyDeleteButton": "Delete my account",
+  "privacyDeleteConfirm": "Delete everything? You will have 30 days to cancel.",
+  "privacyDeletePending": "Your account will be deleted on {date}.",
+  "@privacyDeletePending": {"placeholders": {"date": {"type": "String"}}},
+  "privacyCancelButton": "Cancel the deletion",
+  "privacyKeep": "Keep it",
+  "privacyConfirm": "Delete"
 }

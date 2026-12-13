@@ -57,7 +57,7 @@ void main() {
     ); // moved to the maximum: 10 of 15
     await tapText(tester, 'Save');
 
-    final body = api.body('/weights')! as Map<String, Object?>;
+    final body = api.body('/weights');
     expect(body['mode'], 'from_today');
     expect(body.containsKey('from'), isFalse);
     expect((body['weights']! as List<Object?>).length, 2);

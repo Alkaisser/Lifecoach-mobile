@@ -23,6 +23,7 @@ import '../features/onboarding/custom_area_screen.dart';
 import '../features/onboarding/depth_screen.dart';
 import '../features/onboarding/discover/discover_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/privacy/privacy_screen.dart';
 import '../features/weights/weights_screen.dart';
 import '../features/record/correct_record_screen.dart';
 import '../features/record/record_screen.dart';
@@ -195,6 +196,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         const NotificationsScreen(key: ValueKey('/notifications')),
       ),
       _modal(rootKey, '/goals', const GoalsScreen(key: ValueKey('/goals'))),
+      _modal(
+        rootKey,
+        '/privacy',
+        const PrivacyScreen(key: ValueKey('/privacy')),
+      ),
       _modal(
         rootKey,
         '/weights',

@@ -17,6 +17,7 @@ String errorMessage(AppLocalizations l10n, ApiException error) =>
       'errors.email_unavailable' => l10n.errorEmailUnavailable,
       'errors.invalid_audio' => l10n.errorInvalidAudio,
       'errors.audio_too_long' => l10n.errorAudioTooLong,
+      'errors.reauth_required' => l10n.errorReauthRequired,
       'errors.network' => l10n.errorNetwork,
       'errors.provider_unavailable' => l10n.errorProviderUnavailable,
       _ => l10n.errorUnknown,

@@ -190,6 +190,22 @@ class ApiClient {
     );
   }
 
+  /// Everything stored about the user. Needs a recent sign in (403 `reauth_required`).
+  Future<Json> exportData() =>
+      _send('POST', '/privacy/export', authenticated: true);
+
+  Future<Deletion> deletion() async => Deletion.fromJson(
+    await _send('GET', '/privacy/deletion', authenticated: true),
+  );
+
+  Future<Deletion> requestDeletion() async => Deletion.fromJson(
+    await _send('PUT', '/privacy/deletion', authenticated: true),
+  );
+
+  Future<void> cancelDeletion() async {
+    await _send('DELETE', '/privacy/deletion', authenticated: true);
+  }
+
   Future<List<OverallDay>> overallProgress({int days = 30}) async {
     final json = await _send(
       'GET',

@@ -113,6 +113,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with ApiAction {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/weights'),
       ),
+      ListTile(
+        key: const ValueKey('privacy-link'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.privacyTitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/privacy'),
+      ),
       _heading(l10n.priorityAreas),
       for (final area in areas.where((area) => area.active)) ...[
         const SizedBox(height: 8),
