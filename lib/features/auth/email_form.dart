@@ -30,8 +30,9 @@ class EmailForm extends ConsumerStatefulWidget {
 
 class _EmailFormState extends ConsumerState<EmailForm> with ApiAction {
   final _email = TextEditingController();
-  bool _terms = false;
-  bool _privacy = false;
+
+  /// Terms and privacy are accepted together, as in the mockup.
+  bool _accepted = false;
   bool _news = false;
 
   @override
@@ -42,7 +43,11 @@ class _EmailFormState extends ConsumerState<EmailForm> with ApiAction {
 
   Future<void> _send() => run(() async {
     final email = _email.text.trim();
-    final consents = Consents(terms: _terms, privacy: _privacy, news: _news);
+    final consents = Consents(
+      terms: _accepted,
+      privacy: _accepted,
+      news: _news,
+    );
     final challenge = await ref
         .read(apiClientProvider)
         .requestEmailCode(email, consents);
@@ -65,7 +70,7 @@ class _EmailFormState extends ConsumerState<EmailForm> with ApiAction {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ready = _terms && _privacy && _email.text.trim().isNotEmpty;
+    final ready = _accepted && _email.text.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -78,8 +83,7 @@ class _EmailFormState extends ConsumerState<EmailForm> with ApiAction {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 16),
-        _consent(l10n.acceptTerms, _terms, (value) => _terms = value),
-        _consent(l10n.acceptPrivacy, _privacy, (value) => _privacy = value),
+        _consent(l10n.acceptTermsAndPrivacy, _accepted, (v) => _accepted = v),
         _consent(l10n.acceptNews, _news, (value) => _news = value),
         const SizedBox(height: 16),
         errorText(),

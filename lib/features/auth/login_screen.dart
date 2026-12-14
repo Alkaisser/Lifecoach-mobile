@@ -10,11 +10,20 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).signIn)),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).createAccountTitle),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: EmailForm(
-          onCodeSent: (request) => context.push('/code', extra: request),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(AppLocalizations.of(context).createAccountIntro),
+            const SizedBox(height: 16),
+            EmailForm(
+              onCodeSent: (request) => context.push('/code', extra: request),
+            ),
+          ],
         ),
       ),
     );

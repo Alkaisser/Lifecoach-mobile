@@ -9,13 +9,11 @@
   "tabCoach": "Coach",
   "tabProfile": "Perfil",
   "record": "Registrar",
-  "welcomeTagline": "Tu vida, paso a paso.",
+  "welcomeTagline": "Organiza lo que importa, conecta tus objetivos con tus acciones y avanza a tu ritmo, con un coach que te da un pequeño empujón.",
   "tryWithoutAccount": "Probar sin cuenta",
-  "signInWithEmail": "Entrar con correo",
+  "signInWithEmail": "Iniciar sesión",
   "signIn": "Entrar",
   "email": "Correo",
-  "acceptTerms": "Acepto los términos de uso",
-  "acceptPrivacy": "Acepto la política de privacidad",
   "acceptNews": "Quiero recibir novedades (opcional)",
   "sendCode": "Enviar código",
   "codeTitle": "Revisa tu correo",
@@ -267,5 +265,10 @@
   "@privacyDeletePending": {"placeholders": {"date": {"type": "String"}}},
   "privacyCancelButton": "Cancelar la eliminación",
   "privacyKeep": "Conservar",
-  "privacyConfirm": "Eliminar"
+  "privacyConfirm": "Eliminar",
+  "createAccount": "Crear cuenta",
+  "haveAccount": "¿Ya tienes cuenta?",
+  "createAccountTitle": "Crea tu cuenta",
+  "createAccountIntro": "Guarda tu progreso y úsalo en cualquier dispositivo.",
+  "acceptTermsAndPrivacy": "Acepto los términos y la política de privacidad"
 }

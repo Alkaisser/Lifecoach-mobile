@@ -147,8 +147,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 /// Fills the email and accepts terms and privacy.
 Future<void> fillEmail(WidgetTester tester, String email) async {
   await tester.enterText(find.byType(TextField), email);
-  await tapText(tester, 'I accept the terms of use');
-  await tapText(tester, 'I accept the privacy policy');
+  await tapText(tester, 'I accept the terms and the privacy policy');
 }
 
 Future<void> enterCode(WidgetTester tester, String code) async {

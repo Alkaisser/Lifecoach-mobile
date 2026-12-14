@@ -13,7 +13,7 @@ bool enabled(WidgetTester tester, String label) => tester
     .enabled;
 
 Future<void> openCodeScreen(WidgetTester tester) async {
-  await tapText(tester, 'Sign in with email');
+  await tapText(tester, 'Sign in');
   await fillEmail(tester, 'ana@example.com');
   await tapText(tester, 'Send code');
 }
@@ -53,15 +53,12 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, api);
-    await tapText(tester, 'Sign in with email');
+    await tapText(tester, 'Sign in');
     await tester.enterText(find.byType(TextField), 'ana@example.com');
     await tester.pump();
     expect(enabled(tester, 'Send code'), isFalse);
 
-    await tapText(tester, 'I accept the terms of use');
-    expect(enabled(tester, 'Send code'), isFalse);
-
-    await tapText(tester, 'I accept the privacy policy');
+    await tapText(tester, 'I accept the terms and the privacy policy');
     expect(enabled(tester, 'Send code'), isTrue);
     expect(api.requests, isEmpty);
   });
@@ -104,7 +101,7 @@ void main() {
 
   testWidgets('news is a separate, optional consent (AC-6)', (tester) async {
     await pumpApp(tester, api);
-    await tapText(tester, 'Sign in with email');
+    await tapText(tester, 'Sign in');
     await fillEmail(tester, 'ana@example.com');
     await tapText(tester, 'Send me news (optional)');
     await tapText(tester, 'Send code');
