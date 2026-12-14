@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/choices.dart';
+import '../../app/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/api_action.dart';
 import '../profile/settings.dart';
@@ -21,10 +22,17 @@ class _DepthScreenState extends ConsumerState<DepthScreen> with ApiAction {
   /// The level of the intervention control; 0 would switch nudges off.
   int _intervention = 1;
 
+  /// 1.0 follows the device; only a different choice is sent.
+  double _textScale = 1.0;
+
   Future<void> _start() => run(() async {
     await ref
         .read(settingsProvider.notifier)
-        .change(defaultDepth: _depth, coach: {'intervention': _intervention});
+        .change(
+          defaultDepth: _depth,
+          coach: {'intervention': _intervention},
+          textScale: _textScale == 1.0 ? null : _textScale,
+        );
     if (mounted) context.go('/home');
   });
 
@@ -36,6 +44,7 @@ class _DepthScreenState extends ConsumerState<DepthScreen> with ApiAction {
       appBar: AppBar(
         title: Text(l10n.depthTitle),
         actions: [
+          Text(l10n.stepOf(2, 2)),
           TextButton(
             onPressed: () => context.go('/home'),
             child: Text(l10n.skip),
@@ -67,7 +76,41 @@ class _DepthScreenState extends ConsumerState<DepthScreen> with ApiAction {
             selected: _intervention,
             onSelected: (value) => setState(() => _intervention = value),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
+          Text(l10n.textSize, style: title),
+          const SizedBox(height: 8),
+          Choices(
+            labels: {
+              0.8: l10n.textSizeSmall,
+              1.0: l10n.textSizeSystem,
+              1.3: l10n.textSizeLarge,
+            },
+            selected: _textScale,
+            onSelected: (value) => setState(() => _textScale = value),
+          ),
+          const SizedBox(height: 24),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.labelProposal,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.depthStartSimple,
+                    style: Theme.of(context)
+                        .extension<AppTokens>()!
+                        .kairosVoice,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           errorText(),
           FilledButton(
             onPressed: busy ? null : _start,

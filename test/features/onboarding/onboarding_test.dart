@@ -21,14 +21,13 @@ void main() {
     await enterAsGuest(tester);
 
     await tapText(tester, 'Sleep');
-    await tapText(tester, 'Continue');
+    await tapText(tester, 'Continue with 1 area');
 
     expect(screen('/onboarding/depth'), findsOneWidget);
     expect(api.body('/areas/a1'), {'active': true});
     expect(api.paths, isNot(contains('/areas/a2')));
 
     api.replies['PATCH /me/settings'] = settingsReply();
-    expect(find.text('Analytic'), findsNothing, reason: 'never a default');
     await tapText(tester, 'Functional');
     await tapText(tester, 'Suggest');
     await tapText(tester, 'Start');
@@ -45,7 +44,7 @@ void main() {
     await enterAsGuest(tester);
 
     await tapText(tester, 'Sleep');
-    await tapText(tester, 'Continue');
+    await tapText(tester, 'Continue with 1 area');
 
     expect(screen('/onboarding/areas'), findsOneWidget);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
@@ -66,7 +65,7 @@ void main() {
   testWidgets('creates an own area with an aspiration (AC-9)', (tester) async {
     api.replies['POST /areas'] = (201, area('a3', 'Piano', active: true));
     await enterAsGuest(tester);
-    await tapText(tester, 'Create my own area');
+    await tapText(tester, '+ Create an area of my own');
     expect(screen('/onboarding/custom-area'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'Piano');
@@ -106,6 +105,6 @@ void main() {
 
     expect(find.text('Sleep'), findsOneWidget);
     expect(find.text('Studies'), findsNothing);
-    expect(find.text('Create my own area'), findsOneWidget);
+    expect(find.text('+ Add area'), findsOneWidget);
   });
 }

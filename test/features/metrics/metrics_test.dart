@@ -129,7 +129,7 @@ void main() {
     api.replies['POST /areas'] = (201, area('a1', 'Piano', active: true));
     await pumpApp(tester, api, stored: {'session_token': 't'});
     await tapText(tester, 'Areas');
-    await tapText(tester, 'Create my own area');
+    await tapText(tester, '+ Add area');
     await tester.enterText(find.byType(TextField).first, 'Piano');
     await tester.pump();
     await tapText(tester, 'Create area');

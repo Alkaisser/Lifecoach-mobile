@@ -30,7 +30,7 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     await pumpApp(tester, api, stored: {'session_token': 't'});
     await tapText(tester, 'Profile');
-    await tapText(tester, 'How much each area counts');
+    await tapText(tester, 'Weighting of overall progress');
   }
 
   testWidgets('shows each area with its normalized share (AC-34)', (
@@ -38,8 +38,8 @@ void main() {
   ) async {
     await open(tester);
 
-    expect(find.text('Sleep · 50%'), findsOneWidget);
-    expect(find.text('Studies · 50%'), findsOneWidget);
+    expect(find.textContaining('Sleep · '), findsOneWidget);
+    expect(find.textContaining('counts 50 %'), findsNWidgets(2));
     expect(find.byType(Slider), findsNWidgets(2));
   });
 
@@ -52,10 +52,10 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('Sleep · 67%'),
+      find.textContaining('counts 67 %'),
       findsOneWidget,
     ); // moved to the maximum: 10 of 15
-    await tapText(tester, 'Save');
+    await tapText(tester, 'Save changes');
 
     final body = api.body('/weights');
     expect(body['mode'], 'from_today');

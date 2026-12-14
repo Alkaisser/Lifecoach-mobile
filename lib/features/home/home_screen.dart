@@ -61,13 +61,43 @@ class HomeScreen extends ConsumerWidget {
                         _ObservationCard(observation),
                       if (home.nudge case final nudge?)
                         _NudgeCard(nudge, key: ValueKey(nudge.id)),
-                      for (final area in home.areas)
-                        ListTile(
-                          leading: Icon(areaIcon(area.icon)),
-                          title: Text(area.name),
-                          subtitle: Text(trendLabel(l10n, area.trend)),
-                          onTap: () => context.push('/area/${area.areaId}'),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.yourAreas,
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
+                              for (final area in home.areas)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(areaIcon(area.icon)),
+                                  title: Text(area.name),
+                                  trailing: Text(
+                                    trendLabel(l10n, area.trend),
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                  ),
+                                  onTap: () =>
+                                      context.push('/area/${area.areaId}'),
+                                ),
+                            ],
+                          ),
                         ),
+                      ),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                        ),
+                        onPressed: () => context.go('/areas'),
+                        child: Text(l10n.seeAllAreas),
+                      ),
                     ],
             ],
           ),

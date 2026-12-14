@@ -24,6 +24,10 @@ class _WeightsScreenState extends ConsumerState<WeightsScreen> with ApiAction {
   String _mode = 'from_today';
   DateTime? _from;
 
+  /// Nothing to save until a weight moves.
+  bool _changed(Weights data) =>
+      data.weights.any((w) => _draft?[w.areaId] != w.weight);
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -66,7 +70,7 @@ class _WeightsScreenState extends ConsumerState<WeightsScreen> with ApiAction {
               for (final area in data.weights) ...[
                 const SizedBox(height: 12),
                 Text(
-                  '${area.name} · ${(100 * draft[area.areaId]! / total).round()}%',
+                  '${area.name} · ${l10n.weightShare(draft[area.areaId]!, (100 * draft[area.areaId]! / total).round())}',
                 ),
                 Slider(
                   key: ValueKey('weight-${area.areaId}'),
@@ -106,10 +110,13 @@ class _WeightsScreenState extends ConsumerState<WeightsScreen> with ApiAction {
               errorText(),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: busy || (_mode == 'recalculate' && _from == null)
+                onPressed:
+                    busy ||
+                        !_changed(data) ||
+                        (_mode == 'recalculate' && _from == null)
                     ? null
                     : _save,
-                child: Text(l10n.save),
+                child: Text(l10n.saveChanges),
               ),
             ],
           );

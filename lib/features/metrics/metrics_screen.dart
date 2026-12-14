@@ -32,7 +32,16 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> with ApiAction {
     final l10n = AppLocalizations.of(context);
     final catalog = metricsProvider(widget.areaId);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.metricsTitle)),
+      appBar: AppBar(
+        title: Text(switch (ref
+            .watch(areasProvider)
+            .value
+            ?.where((area) => area.id == widget.areaId)
+            .firstOrNull) {
+          final area? => l10n.metricsOfArea(area.name),
+          null => l10n.metricsTitle,
+        }),
+      ),
       body: AsyncView(
         value: ref.watch(catalog),
         onRetry: () => ref.invalidate(catalog),
@@ -43,6 +52,17 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> with ApiAction {
               child: errorText(),
             ),
             if (metrics.isEmpty) ListTile(title: Text(l10n.noMetrics)),
+            if (metrics.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  l10n.metricsActiveCount(
+                    metrics.where((metric) => metric.active).length,
+                    metrics.length,
+                  ),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
             for (final metric in metrics)
               ListTile(
                 title: Text(metric.name),
@@ -55,6 +75,13 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> with ApiAction {
                 ),
                 onTap: () => showMetricSheet(context, metric.id),
               ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                l10n.metricsNoPast,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           ],
         ),
       ),

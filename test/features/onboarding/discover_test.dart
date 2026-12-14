@@ -36,13 +36,13 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tapText(tester, 'Sleep better');
+    await tapText(tester, 'Have more energy');
     await tapText(tester, 'Continue');
     await answer(tester, 'Long work days');
 
     final body = api.body('/coach/messages');
     expect(body['channel'], 'onboarding');
-    expect(body['text'], contains('Sleep better'));
+    expect(body['text'], contains('Have more energy'));
     expect(body['text'], contains('Long work days'));
     expect(find.textContaining('could help you'), findsOneWidget);
     expect(find.text('Studies'), findsOneWidget);

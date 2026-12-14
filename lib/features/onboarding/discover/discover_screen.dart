@@ -62,17 +62,34 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
     final (question, suggestions) = _answers.isEmpty
         ? (
             l10n.discoverQuestionWish,
-            [l10n.discoverSleep, l10n.discoverMove, l10n.discoverLearn],
+            [
+              l10n.discoverSleep,
+              l10n.discoverMove,
+              l10n.discoverLearn,
+              l10n.discoverOrder,
+              l10n.discoverUnsure,
+            ],
           )
         : (
             l10n.discoverQuestionObstacle,
-            [l10n.discoverTime, l10n.discoverTired, l10n.discoverStart],
+            [
+              l10n.discoverTime,
+              l10n.discoverTired,
+              l10n.discoverStart,
+              l10n.discoverVaries,
+            ],
           );
     return [
+      Text(
+        l10n.discoverHint,
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+      const SizedBox(height: 12),
       Text(question, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
+        runSpacing: 4,
         children: [
           for (final suggestion in suggestions)
             ActionChip(
@@ -126,7 +143,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.discoverTogether)),
+      appBar: AppBar(
+        title: Text(l10n.discoverTogether),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Text(l10n.stepOf((_answers.length + 1).clamp(1, 3), 3)),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
