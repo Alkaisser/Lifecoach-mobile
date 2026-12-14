@@ -4,6 +4,5 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Solo en debug: la API local va por http (10.0.2.2:8080) y Android 9+ bloquea el texto plano. -->
-    <application android:usesCleartextTraffic="true"/>
+    <!-- Sin texto plano: la API local va por HTTPS (proxy local, CA de Caddy cargada por la app en debug). -->
 </manifest>

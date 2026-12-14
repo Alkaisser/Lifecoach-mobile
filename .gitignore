@@ -52,3 +52,6 @@ app.*.map.json
 
 # go-task
 .task/
+
+# CA del proxy local de desarrollo (la copia "task start"/"task emulate"; solo se usa en debug)
+/assets/dev/caddy-root.crt
